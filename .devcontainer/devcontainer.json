@@ -10,5 +10,6 @@
     "ghcr.io/devcontainers/features/python:1": {},
     "ghcr.io/devcontainers/features/node:1": {}
   },
-  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y ffmpeg imagemagick sox git-lfs && echo READY && ffmpeg -version | head -1 && python3 --version && node --version"
+  "postCreateCommand": "bash control/setup-control.sh",
+  "postStartCommand": "bash control/start-control.sh || true"
 }
