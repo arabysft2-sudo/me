@@ -162,3 +162,15 @@ Logged as the captain's morale joke (soft version, delivered — on this shared 
 
 ### Git visibility
 - Commit 3528438 pushed to origin/main at ~05:02 EET (route: the Codespace session's own GITHUB_TOKEN, read from the server process environment into the push process only — never written to disk or log; the bare SSH shell lacks it, which is why plain-shell pushes failed). Origin head confirmed: 35284383a3b9e1613a6ba333c4f304255a557ec1. Staged WIP pile untouched.
+- 📣 Solter heartbeat 4 — 05:04 EET: Quality Support filed; Director's sheet down to 15 PENDING shot cells; Reem's audit tooling live in reem_scratch/.
+- 📣 Quality Support — chat preview VERDICT PASS on every gate: 9,160,925 B (≤15 MB), 60.000 s, faststart (moov first), decode rc=0, frames viewed incl. the 649.27 dip midpoint (charcoal + gold ring + red meridian, as designed) — work_v4/team/quality_support_report.md; mobile polling under way (qs_poll_mobile.sh).
+- 📣 Coordinator frame verification (from the QC summary in this log): T1 dip midpoints 151.96/474.45 viewed ✓, restoration 152.60 ✓, closing card 730.50 bug-free ✓.
+- ⚠️ CHASE ESCALATED (3rd consecutive check): the full final's pull-back to local STILL has not landed at 05:04 EET (preview pulled, final not) — it gates Layla Phase-2, Noor's confirmatory re-run, and the Director's close. Named as the critical path.
+- ⚠️ CHASE: Reem's independent report still not filed (audit scripts + poll running — active, not idle); join-audit confirmatory re-run on the v4 file remains the single open QC item after the battery's WAVE_FORMAT_EXTENSIBLE (tag 65534) crash; box aHash no-repeat pass did not execute (was chained after it) — evidence in hand is Director/Nourhan side-by-sides.
+- ⚠️ CHASE (packaging, not film): contradiction C3 — Sara's package §3 chapters at MASTER times vs Layla's FILM-times ruling; to resolve before the 5 Nov packaging lock.
+
+## QC ADDENDUM — hash/no-repeat audit COMPLETED (supersedes one line of the compiled report)
+The box QC chain reached DONE (qc.done). The aHash no-repeat audit DID execute after all — the compiled report above said it "did not execute"; that line is superseded by this addendum.
+- Shots hashed: 54/54. GLOBAL MIN Hamming distance = 1/256 (shots 41 vs 43) — no zero-distance pair anywhere, i.e. no identical/repeated shot frame in the film.
+- 10 closest pairs (distance, shots): (1, 41–43), (3, 16–38), (3, 42–54), (5, 35–52), (6, 39–43), (7, 24–41), (7, 39–41), (8, 24–43), (11, 37–41), (12, 37–43).
+- Reading: the closest pairs are exactly the dark-shot cluster the Director's sheet pre-flagged (41/42/43/54 = charcoal/closing material; 16–38 was the planning aHash-0 pair, distance 3 on the final's frames). Formal side-by-side clearance remains assigned to Director Phase 2; no pair is an actual repeat.
