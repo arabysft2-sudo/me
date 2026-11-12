@@ -1,0 +1,36 @@
+{
+  "dependencies": {
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.290",
+    "@remotion/cli": "4.0.290",
+    "@remotion/three": "4.0.290",
+    "@remotion/bundler": "4.0.290",
+    "@remotion/renderer": "4.0.290",
+    "three": "0.175.0",
+    "@react-three/fiber": "9.1.2",
+    "@react-three/postprocessing": "3.0.4",
+    "postprocessing": "6.37.2"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3",
+    "@types/react": "19.1.0",
+    "@types/react-dom": "19.1.0",
+    "@types/three": "0.175.0"
+  },
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "name": "animated-3d-story-program",
+  "packageManager": "npm@10.9.4",
+  "private": true,
+  "scripts": {
+    "qa:bridge": "python3 templates/scripts/short_qa.py out/bridge/video.mp4 out/bridge/qa templates/scripts/bridge_shots.py",
+    "render:bridge": "remotion render src/index.ts BridgeShort out/bridge/video.mp4 --codec h264 --crf 16 --scale 1.3333",
+    "sandbox": "BRIDGE_ENTRY=src/sandboxes/$SANDBOX/index.tsx node templates/scripts/bridge-stills.mjs out/bridge/$SANDBOX/x_ 100,400 0.5",
+    "still:bridge": "node templates/scripts/bridge-stills.mjs out/bridge/stills/x_ 100,400 0.5",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}
