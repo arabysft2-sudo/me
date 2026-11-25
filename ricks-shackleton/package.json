@@ -1,0 +1,18 @@
+{
+  "name": "ricks-shackleton",
+  "version": "3.0.1",
+  "private": true,
+  "description": "Shackleton Third Man short - RicksClips 3.0.1 (fleet render; plain Remotion CLI, no engine plugin)",
+  "scripts": {
+    "render": "remotion render short-shackleton-third-man/project/src/index.jsx main"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.547",
+    "@remotion/three": "4.0.547",
+    "postprocessing": "6.39.5",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "remotion": "4.0.547",
+    "three": "0.186.1"
+  }
+}

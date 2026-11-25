@@ -1,0 +1,12 @@
+{
+ "seconds": 63.17,
+ "integrated_lufs": -14.51,
+ "true_peak_dbtp": -1.1,
+ "voice_lufs": -16.0,
+ "bed_lufs": -28.94,
+ "bed_under_voice_db": 12.94,
+ "sfx_count": 37,
+ "sfx_under_voice_db": 15.88,
+ "sfx_peak_vs_voice_peak": 0.415,
+ "lra_lu": 3.1
+}

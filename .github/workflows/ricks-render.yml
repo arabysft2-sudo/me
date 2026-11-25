@@ -1,0 +1,164 @@
+# RicksClips fleet render: Shackleton "Third Man" short (RicksClips 3.0.1).
+# Composition "main" (1080x1920, 30fps, 1895 frames = 63.17s), plain Remotion CLI.
+# 20 parallel jobs render one 95-frame slice each; a final job stitches
+# the frames with ffmpeg and muxes audio/mix.wav into final.mp4.
+# TEST ONLY: dispatch with frame_range set (e.g. 0-29) to render one tiny
+# slice. Do NOT dispatch the full matrix until the QA stills are approved.
+name: RicksClips Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      frame_range:
+        description: 'Test only: frame range START-END (e.g. 0-29). Leave empty for the full 20-job matrix.'
+        required: false
+        default: ''
+      total_frames:
+        description: 'Total frames in the composition (1895 = 63.17s at 30fps)'
+        required: false
+        default: '1895'
+
+permissions:
+  contents: read
+
+jobs:
+  render-slice:
+    name: Render slice ${{ matrix.slice }}
+    if: ${{ inputs.frame_range == '' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        slice: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ricks-shackleton/package-lock.json
+      - name: Install Cairo and Tajawal fonts
+        run: |
+          mkdir -p ~/.local/share/fonts
+          cd ~/.local/share/fonts
+          curl -sL -o Cairo.ttf "https://github.com/google/fonts/raw/main/ofl/cairo/Cairo%5Bslnt%2Cwght%5D.ttf"
+          curl -sL -o Tajawal-Regular.ttf "https://github.com/google/fonts/raw/main/ofl/tajawal/Tajawal-Regular.ttf"
+          curl -sL -o Tajawal-Bold.ttf "https://github.com/google/fonts/raw/main/ofl/tajawal/Tajawal-Bold.ttf"
+          curl -sL -o Tajawal-Medium.ttf "https://github.com/google/fonts/raw/main/ofl/tajawal/Tajawal-Medium.ttf"
+          fc-cache -f
+          fc-list | grep -iE "cairo|tajawal"
+      - name: Install npm dependencies
+        working-directory: ricks-shackleton
+        run: npm ci
+      - name: Install Remotion headless Chrome
+        working-directory: ricks-shackleton
+        run: npx remotion browser ensure
+      - name: Render frame slice
+        working-directory: ricks-shackleton
+        env:
+          REMOTION_TMP: ${{ runner.temp }}/remotion-tmp
+          TMPDIR: ${{ runner.temp }}/remotion-tmp
+        run: |
+          mkdir -p "$RUNNER_TEMP/remotion-tmp" frames
+          TOTAL=${{ inputs.total_frames }}
+          START=$(( ${{ matrix.slice }} * 95 ))
+          END=$(( START + 94 ))
+          if [ "$END" -ge "$TOTAL" ]; then END=$(( TOTAL - 1 )); fi
+          echo "Rendering frames $START-$END of $TOTAL (slice ${{ matrix.slice }})"
+          npx remotion render short-shackleton-third-man/project/src/index.jsx main --frames=$START-$END --sequence --public-dir=short-shackleton-third-man/project/public --output=frames
+          echo "Frames rendered: $(ls frames | wc -l)"
+      - name: Upload frames artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.slice }}
+          path: ricks-shackleton/frames/
+          retention-days: 7
+
+  render-test:
+    name: Render test range ${{ inputs.frame_range }}
+    if: ${{ inputs.frame_range != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ricks-shackleton/package-lock.json
+      - name: Install Cairo and Tajawal fonts
+        run: |
+          mkdir -p ~/.local/share/fonts
+          cd ~/.local/share/fonts
+          curl -sL -o Cairo.ttf "https://github.com/google/fonts/raw/main/ofl/cairo/Cairo%5Bslnt%2Cwght%5D.ttf"
+          curl -sL -o Tajawal-Regular.ttf "https://github.com/google/fonts/raw/main/ofl/tajawal/Tajawal-Regular.ttf"
+          curl -sL -o Tajawal-Bold.ttf "https://github.com/google/fonts/raw/main/ofl/tajawal/Tajawal-Bold.ttf"
+          curl -sL -o Tajawal-Medium.ttf "https://github.com/google/fonts/raw/main/ofl/tajawal/Tajawal-Medium.ttf"
+          fc-cache -f
+          fc-list | grep -iE "cairo|tajawal"
+      - name: Install npm dependencies
+        working-directory: ricks-shackleton
+        run: npm ci
+      - name: Install Remotion headless Chrome
+        working-directory: ricks-shackleton
+        run: npx remotion browser ensure
+      - name: Render test frames
+        working-directory: ricks-shackleton
+        env:
+          REMOTION_TMP: ${{ runner.temp }}/remotion-tmp
+          TMPDIR: ${{ runner.temp }}/remotion-tmp
+        run: |
+          mkdir -p "$RUNNER_TEMP/remotion-tmp" frames
+          echo "Rendering test frames ${{ inputs.frame_range }}"
+          npx remotion render short-shackleton-third-man/project/src/index.jsx main --frames=${{ inputs.frame_range }} --sequence --public-dir=short-shackleton-third-man/project/public --output=frames
+          echo "Frames rendered: $(ls frames | wc -l)"
+          ls frames | head
+      - name: Upload test frames artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frames-test
+          path: ricks-shackleton/frames/
+          retention-days: 7
+
+  assemble:
+    name: Assemble final.mp4
+    if: ${{ inputs.frame_range == '' }}
+    needs: render-slice
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download all frame artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          merge-multiple: true
+          path: frames
+      - name: Check frames and audio
+        run: |
+          echo "Frame files: $(ls frames | wc -l)"
+          ls frames | head -3
+          ls frames | tail -3
+          ls -lh ricks-shackleton/short-shackleton-third-man/audio/mix.wav
+          ffmpeg -version | head -1
+      - name: Stitch frames and mux audio
+        run: |
+          mkdir -p seq
+          python3 - <<'PY'
+          import os, re, shutil
+          files = [f for f in os.listdir('frames') if f.lower().endswith(('.png', '.jpg', '.jpeg'))]
+          def num(f):
+              m = re.search(r'(\d+)', f)
+              return int(m.group(1)) if m else -1
+          files.sort(key=num)
+          print(f"{len(files)} frames, first={files[0] if files else None}, last={files[-1] if files else None}")
+          for i, f in enumerate(files):
+              shutil.copyfile(os.path.join('frames', f), f'seq/{i:04d}.png')
+          PY
+          ffmpeg -y -framerate 30 -i seq/%04d.png -i ricks-shackleton/short-shackleton-third-man/audio/mix.wav -map 0:v:0 -map 1:a:0 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest final.mp4
+          ls -lh final.mp4
+          ffprobe -v error -show_entries format=duration -of csv=p=0 final.mp4
+      - name: Upload final video artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-video
+          path: final.mp4
+          retention-days: 30
