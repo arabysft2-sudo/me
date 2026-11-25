@@ -15,25 +15,26 @@ jobs:
       - name: Install ffmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Download frames artifacts from run 45651082313
-        uses: actions/download-artifact@v4
-        with:
-          run-id: 45651082313
-          pattern: frames-*
-          merge-multiple: true
-          path: frames
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh run download 45651082313 --pattern 'frames-*' --dir frames
       - name: Renumber frames and stitch + mux
         run: |
           mkdir -p seq
           python3 - <<'PY'
           import os, re, shutil
-          files = [f for f in os.listdir('frames') if f.lower().endswith(('.png', '.jpg', '.jpeg'))]
+          files = []
+          for root, dirs, filenames in os.walk('frames'):
+              for fn in filenames:
+                  if fn.lower().endswith(('.png', '.jpg', '.jpeg')):
+                      files.append(os.path.join(root, fn))
           def num(f):
-              m = re.search(r'(\d+)', f)
+              m = re.search(r'(\d+)', os.path.basename(f))
               return int(m.group(1)) if m else -1
           files.sort(key=num)
           print(f"{len(files)} frames, first={files[0] if files else None}, last={files[-1] if files else None}")
           for i, f in enumerate(files):
-              shutil.copyfile(os.path.join('frames', f), f'seq/{i:04d}.png')
+              shutil.copyfile(f, f'seq/{i:04d}.png')
           PY
           ffmpeg -y -framerate 30 -i seq/%04d.png -i ricks-shackleton/short-shackleton-third-man/audio/mix.wav -map 0:v:0 -map 1:a:0 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest final.mp4
           ls -lh final.mp4
