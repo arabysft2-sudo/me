@@ -65,7 +65,7 @@ jobs:
           END=$(( START + 94 ))
           if [ "$END" -ge "$TOTAL" ]; then END=$(( TOTAL - 1 )); fi
           echo "Rendering frames $START-$END of $TOTAL (slice ${{ matrix.slice }})"
-          npx remotion render short-shackleton-third-man/project/src/index.jsx main --frames=$START-$END --sequence --public-dir=short-shackleton-third-man/project/public --output=frames
+          npx remotion render short-shackleton-third-man/project/src/index.jsx main --frames=$START-$END --sequence --public-dir=short-shackleton-third-man/project/public --output=frames --timeout 180000
           echo "Frames rendered: $(ls frames | wc -l)"
       - name: Upload frames artifact
         uses: actions/upload-artifact@v4
@@ -109,7 +109,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/remotion-tmp" frames
           echo "Rendering test frames ${{ inputs.frame_range }}"
-          npx remotion render short-shackleton-third-man/project/src/index.jsx main --frames=${{ inputs.frame_range }} --sequence --public-dir=short-shackleton-third-man/project/public --output=frames
+          npx remotion render short-shackleton-third-man/project/src/index.jsx main --frames=${{ inputs.frame_range }} --sequence --public-dir=short-shackleton-third-man/project/public --output=frames --timeout 180000
           echo "Frames rendered: $(ls frames | wc -l)"
           ls frames | head
       - name: Upload test frames artifact
