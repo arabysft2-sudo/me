@@ -26,11 +26,11 @@ const browserExecutable = process.env.REMOTION_BROWSER_EXECUTABLE
     : LINUX_CHROMIUM_CANDIDATES.find((p) => { try { return fs.existsSync(p); } catch { return false; } }));
 const chromiumOptions = { gl: process.env.REMOTION_GL || "angle" };
 const serveUrl = await bundle({ entryPoint: path.resolve(process.env.BRIDGE_ENTRY || "src/index.ts"), publicDir: path.resolve("public") });
-const composition = await selectComposition({ serveUrl, id: "BridgeShort", browserExecutable, chromiumOptions });
+const composition = await selectComposition({ serveUrl, id: process.env.COMP_ID || "BridgeShort", browserExecutable, chromiumOptions, chromeMode: "chrome-for-testing" });
 const onBrowserLog = (l) => { if (l.type === "error" || l.type === "warning") console.log(`[${l.type}]`, l.text.slice(0, 300)); };
 for (const f of frames.split(",").map(Number)) {
   const t0 = Date.now();
   await renderStill({ composition, serveUrl, frame: f, output: `${prefix}${f}.jpg`, imageFormat: "jpeg", jpegQuality: 88, scale: Number(scale),
-    browserExecutable, chromiumOptions, timeoutInMilliseconds: 180000, onBrowserLog });
+    browserExecutable, chromiumOptions, chromeMode: "chrome-for-testing", timeoutInMilliseconds: 180000, onBrowserLog });
   console.log("still", f, ((Date.now() - t0) / 1000).toFixed(1) + "s");
 }
