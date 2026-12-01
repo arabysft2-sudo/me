@@ -405,7 +405,7 @@ const LABELS: Lab[] = [
   { id: 9, a: 26.0, b: 27.8, f0: 790, sx: -0.25, sy: 0.55, d: 2.4, w: 0.5, kind: "tag", text: "ABORT?", rot: -0.08 },
   { id: 10, a: 28.55, b: 31.6, f0: 900, sx: 0.0, sy: 0.55, d: 2.0, w: 0.72, kind: "tag", text: "JOHN AARON, 26", rot: 0.04 },
   { id: 12, a: 32.74, b: 35.6, f0: 990, sx: 0.0, sy: 0.6, d: 2.0, w: 0.7, kind: "ribbon", text: "1968 TEST", col: "#8a6a3a", drop: true },
-  { id: 13, a: SCE_AT, b: 39.7, f0: 1140, sx: 0.0, sy: 0.55, d: 1.4, w: 0.9, kind: "ribbon", text: "SCE TO AUX", drop: true },
+  { id: 13, a: SCE_AT, b: 39.7, f0: 1140, sx: 0.0, sy: 0.7, d: 1.4, w: 0.82, kind: "ribbon", text: "SCE TO AUX", drop: true },
   { id: 14, a: 42.54, b: 43.3, f0: 1276, sx: 0.0, sy: 0.6, d: 2.2, w: 0.75, kind: "ribbon", text: "COMMAND SENT", col: "#2f7d4a", drop: true },
   { id: 19, a: 50.5, b: 54.1, f0: 1520, sx: 0.0, sy: 0.58, d: 1.6, w: 0.85, kind: "ribbon", text: "SCE TO AUX", drop: true },
 ];
