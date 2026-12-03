@@ -129,7 +129,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/remotion-tmp" frames
           echo "Rendering test frames ${{ inputs.frame_range }}"
           time npx remotion render src/index.ts ${{ inputs.composition }} --frames=${{ inputs.frame_range }} --sequence --image-format=png \
-            --output=frames --scale=${{ inputs.scale }} --gl=swangle --concurrency=2 --timeout=300000
+            --output=frames --scale=${{ inputs.scale }} --gl=swangle --concurrency=1 --timeout=1500000
           echo "Frames rendered: $(ls frames | wc -l)"
           ls frames | head
       - name: Upload test frames artifact
