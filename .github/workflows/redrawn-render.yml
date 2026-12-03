@@ -21,6 +21,10 @@ on:
         description: 'Remotion composition id'
         required: false
         default: 'Apollo12Short'
+      audio:
+        description: 'Mix to mux in assembly, relative to animated-3d-story-program/'
+        required: false
+        default: 'public/apollo12/mix.wav'
       scale:
         description: 'Output scale (1 = 1080x1920, 1.3333333 = 1440x2560 "2K")'
         required: false
@@ -155,7 +159,7 @@ jobs:
           echo "Frame files: $(ls frames | wc -l)"
           ls frames | head -3
           ls frames | tail -3
-          ls -lh animated-3d-story-program/public/apollo12/mix.wav
+          ls -lh animated-3d-story-program/${{ inputs.audio }}
           ffmpeg -version | head -1
       - name: Stitch frames and mux audio
         run: |
@@ -171,7 +175,7 @@ jobs:
           for i, f in enumerate(files):
               shutil.copyfile(os.path.join('frames', f), f'seq/{i:04d}.png')
           PY
-          ffmpeg -y -framerate 30 -i seq/%04d.png -i animated-3d-story-program/public/apollo12/mix.wav \
+          ffmpeg -y -framerate 30 -i seq/%04d.png -i animated-3d-story-program/${{ inputs.audio }} \
             -map 0:v:0 -map 1:a:0 -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -r 30 \
             -c:a aac -b:a 192k -shortest -movflags +faststart final.mp4
           ls -lh final.mp4
