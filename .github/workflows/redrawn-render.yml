@@ -21,6 +21,10 @@ on:
         description: 'Remotion composition id'
         required: false
         default: 'Apollo12Short'
+      scale:
+        description: 'Output scale (1 = 1080x1920, 1.3333333 = 1440x2560 "2K")'
+        required: false
+        default: '1'
 
 permissions:
   contents: read
@@ -75,7 +79,7 @@ jobs:
           if [ "$END" -ge "$TOTAL" ]; then END=$(( TOTAL - 1 )); fi
           echo "Rendering frames $START-$END of $TOTAL (slice ${{ matrix.slice }})"
           npx remotion render src/index.ts ${{ inputs.composition }} --frames=$START-$END --sequence --image-format=png \
-            --output=frames --gl=swangle --concurrency=2 --timeout=300000
+            --output=frames --scale=${{ inputs.scale }} --gl=swangle --concurrency=2 --timeout=300000
           echo "Frames rendered: $(ls frames | wc -l)"
       - name: Upload frames artifact
         uses: actions/upload-artifact@v4
@@ -121,7 +125,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/remotion-tmp" frames
           echo "Rendering test frames ${{ inputs.frame_range }}"
           time npx remotion render src/index.ts ${{ inputs.composition }} --frames=${{ inputs.frame_range }} --sequence --image-format=png \
-            --output=frames --gl=swangle --concurrency=2 --timeout=300000
+            --output=frames --scale=${{ inputs.scale }} --gl=swangle --concurrency=2 --timeout=300000
           echo "Frames rendered: $(ls frames | wc -l)"
           ls frames | head
       - name: Upload test frames artifact
