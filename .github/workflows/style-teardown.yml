@@ -1,0 +1,51 @@
+# reverse-video teardown (github.com/kelano86/reverse-video, MIT, used unchanged).
+# Fetches each YouTube id, runs measure.py, uploads the measurements and images only (never the source video).
+name: Style Teardown (reverse-video)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: 'JSON list of YouTube ids'
+        required: true
+        default: '["7xS87iActkU","VS1Z_Q-Klt8","ZDy3xXA2iHk"]'
+
+permissions:
+  contents: read
+
+jobs:
+  teardown:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(inputs.ids) }}
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: astral-sh/setup-uv@v6
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install reverse-video as published
+        run: |
+          git clone --depth 1 https://github.com/kelano86/reverse-video rv
+          cd rv
+          uv venv --python 3.12 .venv
+          uv pip install -r scripts/requirements.txt --torch-backend cpu
+          uv pip install --no-deps rapidocr_onnxruntime
+          .venv/bin/python -I scripts/doctor.py
+      - name: Fetch
+        run: rv/.venv/bin/python -I rv/scripts/fetch.py "https://www.youtube.com/shorts/${{ matrix.id }}" td/${{ matrix.id }}
+      - name: Measure
+        run: rv/.venv/bin/python -I rv/scripts/measure.py td/${{ matrix.id }}
+      - name: Listen
+        continue-on-error: true
+        run: rv/.venv/bin/python -I rv/scripts/listen.py td/${{ matrix.id }}
+      - name: Strip source media
+        run: find td -type f \( -name '*.mp4' -o -name '*.webm' -o -name '*.mkv' -o -name '*.m4a' -o -name '*.wav' -o -name '*.opus' \) -delete
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teardown-${{ matrix.id }}
+          path: td/
+          retention-days: 7
