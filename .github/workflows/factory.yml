@@ -64,7 +64,8 @@ jobs:
               CHANGED=$(git show --name-only --pretty=format: "$GITHUB_SHA" -- factory/inbox)
             fi
             for d in $(echo "$CHANGED" | awk -F/ 'NF>=4{print $3}' | sort -u); do
-              if ls factory/inbox/$d/*.wav factory/inbox/$d/*.mp3 >/dev/null 2>&1 && [ -f factory/inbox/$d/timestamps.txt ]; then JOB=$d; fi
+              V=$(find "factory/inbox/$d" -maxdepth 1 -type f \( -iname '*.wav' -o -iname '*.mp3' -o -iname '*.m4a' -o -iname '*.flac' -o -iname '*.ogg' \) | head -1)
+              if [ -n "$V" ] && [ -f "factory/inbox/$d/timestamps.txt" ]; then JOB=$d; fi
             done
           fi
           if [ -n "$JOB" ] && [ ! -d "factory/inbox/$JOB" ]; then echo "::error::no folder factory/inbox/$JOB"; exit 1; fi
