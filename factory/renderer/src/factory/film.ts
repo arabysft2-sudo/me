@@ -361,7 +361,9 @@ export class FactoryFilm {
       }
       case 'dolly_push_in': {
         const r = Math.max(S.r, 0.35);
-        const d0 = fit(40, r, 4.2), d1 = fit(40, r, 2.3);
+        const obj = S.kind !== 'char';
+        const d0 = obj ? Math.max(fit(40, r, 4.2), fitW(40, r, 2.0)) : fit(40, r, 4.2);
+        const d1 = obj ? Math.max(fit(40, r, 2.3), fitW(40, r, 1.2)) : fit(40, r, 2.3);
         return { pos: around(bear, lerp(d0, d1, e), 0.15), tgt: P.clone().add(V(0, -0.1 * r, 0)), fov: 40 };
       }
       case 'dolly_pull_out': {
@@ -373,7 +375,11 @@ export class FactoryFilm {
         const r = Math.max(S.r, 0.12);
         // signs and counters are wide: fit their width in the narrow 9:16 frame
         const wide = S.kind === 'sign' || S.kind === 'number';
-        const d = wide ? lerp(fitW(34, r, 1.25), fitW(34, r, 1.12), e) : lerp(fit(34, r, 2.2), fit(34, r, 1.9), e);
+        // everything must also fit the frame's narrow width, not just its height
+        // upright things must also fit the frame's narrow width; flat ones (a wing, a table) show a detail of their top
+        const d = wide ? lerp(fitW(34, r, 1.25), fitW(34, r, 1.12), e)
+          : S.kind === 'flat' ? lerp(fit(34, r, 2.2), fit(34, r, 1.9), e)
+          : lerp(Math.max(fit(34, r, 2.2), fitW(34, r, 1.25)), Math.max(fit(34, r, 1.9), fitW(34, r, 1.1)), e);
         return { pos: around(bear * 0.5, d, S.kind === 'flat' ? 0.9 * r : 0.06 * r), tgt: P.clone(), fov: 34 };
       }
       case 'ecu_face': {
