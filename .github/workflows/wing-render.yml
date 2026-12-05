@@ -9,9 +9,9 @@ on:
         required: false
         default: ''
       total_frames:
-        description: 'Total frames (1894 = 63.11 s at 30 fps)'
+        description: 'Total frames (1893 = 63.10 s at 30 fps)'
         required: false
-        default: '1894'
+        default: '1893'
       quality:
         description: '0 = one subframe a frame; 1 = motion blur (slower)'
         required: false
@@ -138,7 +138,7 @@ jobs:
           PY
           ffmpeg -y -framerate 30 -i seq/%04d.png -i wing-crack-hole/public/wing/voice.wav \
             -map 0:v:0 -map 1:a:0 -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -r 30 \
-            -c:a aac -b:a 192k -t 63.11 -movflags +faststart final.mp4
+            -c:a aac -b:a 192k -t 63.10 -movflags +faststart final.mp4
           ls -lh final.mp4
           ffprobe -v error -show_entries format=duration:stream=nb_frames -of default=nw=1 final.mp4
       - name: Upload final video artifact
