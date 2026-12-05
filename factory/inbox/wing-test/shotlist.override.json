@@ -1,0 +1,1074 @@
+{
+ "title": "الخرم المدور في جناح الطيارة",
+ "cast": [
+  {
+   "id": "mech",
+   "body": "#2f6fd8",
+   "hat": "cap",
+   "hat_color": "#ff8a1a",
+   "height": 1.55
+  },
+  {
+   "id": "chief",
+   "body": "#283a6a",
+   "hat": "helmet",
+   "hat_color": "#f4f4f0",
+   "mustache": true,
+   "glasses": true,
+   "belly": 0.6,
+   "height": 1.62
+  },
+  {
+   "id": "wa",
+   "body": "#ffb020",
+   "hat": "beanie",
+   "hat_color": "#e8403a",
+   "height": 1.5
+  },
+  {
+   "id": "wb",
+   "body": "#3fb34f",
+   "hat": "cap",
+   "hat_color": "#1f4fb8",
+   "mustache": true,
+   "height": 1.58
+  },
+  {
+   "id": "wc",
+   "body": "#ff7a1a",
+   "hat": "flatcap",
+   "hat_color": "#7a5a3a",
+   "blush": true,
+   "height": 1.45
+  }
+ ],
+ "shots": [
+  {
+   "start": 0.0,
+   "end": 0.67,
+   "camera": "dolly_push_in",
+   "set": "hangar",
+   "time": "day",
+   "focus": "char:mech",
+   "characters": [
+    {
+     "id": "mech",
+     "slot": "left",
+     "expression": "determined",
+     "pose": "down",
+     "facing": "right"
+    }
+   ],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "right"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [],
+   "transition": "cut"
+  },
+  {
+   "start": 0.67,
+   "end": 2.01,
+   "camera": "macro_insert",
+   "set": "hangar",
+   "time": "day",
+   "focus": "prop:0",
+   "characters": [],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "center"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "crack"
+   ],
+   "sfx": [
+    "whoosh"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 2.01,
+   "end": 2.87,
+   "camera": "low_tilt_up",
+   "set": "hangar",
+   "time": "day",
+   "focus": "char:mech",
+   "characters": [
+    {
+     "id": "mech",
+     "slot": "center",
+     "expression": "determined",
+     "pose": "raise"
+    }
+   ],
+   "props": [
+    {
+     "type": "drill",
+     "slot": "held",
+     "scale": 1.2
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [
+    "click"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 2.87,
+   "end": 3.77,
+   "camera": "macro_insert",
+   "set": "hangar",
+   "time": "day",
+   "focus": "prop:0",
+   "characters": [],
+   "props": [
+    {
+     "type": "drill",
+     "slot": "center",
+     "action": "shake",
+     "scale": 1.5
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "sparks"
+   ],
+   "sfx": [
+    "drill"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 3.77,
+   "end": 5.02,
+   "camera": "macro_insert",
+   "set": "hangar",
+   "time": "day",
+   "focus": "prop:0",
+   "characters": [],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "center"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "sparkle"
+   ],
+   "sfx": [],
+   "transition": "cut"
+  },
+  {
+   "start": 5.02,
+   "end": 6.5,
+   "camera": "wide_establish",
+   "set": "hangar",
+   "time": "day",
+   "focus": "set",
+   "characters": [
+    {
+     "id": "mech",
+     "slot": "left",
+     "expression": "neutral",
+     "pose": "hammer"
+    }
+   ],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "center"
+    }
+   ],
+   "sign": {
+    "text": "SKYLINE AIRWAYS",
+    "kind": "banner",
+    "slot": "back"
+   },
+   "number": null,
+   "fx": [],
+   "sfx": [
+    "ambience_outdoors"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 6.5,
+   "end": 8.21,
+   "camera": "macro_insert",
+   "set": "hangar",
+   "time": "day",
+   "focus": "prop:0",
+   "characters": [],
+   "props": [
+    {
+     "type": "gauge",
+     "slot": "center",
+     "label": "AIR PRESSURE"
+    }
+   ],
+   "sign": null,
+   "number": "40,000 LB",
+   "fx": [],
+   "sfx": [
+    "ticks"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 8.21,
+   "end": 9.32,
+   "camera": "low_tilt_up",
+   "set": "hangar",
+   "time": "day",
+   "focus": "sign",
+   "characters": [],
+   "props": [],
+   "sign": {
+    "text": "TAKEOFF →",
+    "kind": "board",
+    "slot": "left"
+   },
+   "number": null,
+   "fx": [],
+   "sfx": [],
+   "transition": "cut"
+  },
+  {
+   "start": 9.32,
+   "end": 10.37,
+   "camera": "dolly_push_in",
+   "set": "hangar",
+   "time": "day",
+   "focus": "sign",
+   "characters": [],
+   "props": [],
+   "sign": {
+    "text": "SKYLINE AIRWAYS",
+    "kind": "banner",
+    "slot": "back"
+   },
+   "number": null,
+   "fx": [],
+   "sfx": [],
+   "transition": "cut"
+  },
+  {
+   "start": 10.37,
+   "end": 11.76,
+   "camera": "macro_insert",
+   "set": "hangar",
+   "time": "day",
+   "focus": "prop:0",
+   "characters": [],
+   "props": [
+    {
+     "type": "paper",
+     "slot": "center",
+     "label": "AIRLINE\nLICENSE\nREVOKED",
+     "color": "#fff3c0"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [
+    "thud"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 11.76,
+   "end": 13.92,
+   "camera": "low_tilt_up",
+   "set": "hangar",
+   "time": "day",
+   "focus": "char:chief",
+   "characters": [
+    {
+     "id": "chief",
+     "slot": "center",
+     "expression": "laugh",
+     "pose": "belly",
+     "talk": true
+    }
+   ],
+   "props": [],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [
+    "laugh"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 13.92,
+   "end": 15.21,
+   "camera": "ots",
+   "set": "hangar",
+   "time": "day",
+   "focus": "char:chief",
+   "characters": [
+    {
+     "id": "chief",
+     "slot": "right",
+     "expression": "angry",
+     "pose": "point",
+     "talk": true
+    },
+    {
+     "id": "mech",
+     "slot": "left",
+     "expression": "neutral",
+     "pose": "down"
+    }
+   ],
+   "props": [],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [],
+   "transition": "cut"
+  },
+  {
+   "start": 15.21,
+   "end": 17.13,
+   "camera": "macro_insert",
+   "set": "hangar",
+   "time": "day",
+   "focus": "prop:0",
+   "characters": [],
+   "props": [
+    {
+     "type": "paper",
+     "slot": "center",
+     "label": "$1,000,000",
+     "color": "#ffe8a8",
+     "action": "break"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [
+    "rip"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 17.13,
+   "end": 19.19,
+   "camera": "dolly_push_in",
+   "set": "hangar",
+   "time": "day",
+   "focus": "char:mech",
+   "characters": [
+    {
+     "id": "mech",
+     "slot": "left",
+     "expression": "neutral",
+     "pose": "hammer"
+    },
+    {
+     "id": "chief",
+     "slot": "back_right",
+     "expression": "laugh",
+     "pose": "belly"
+    }
+   ],
+   "props": [],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [],
+   "transition": "cut"
+  },
+  {
+   "start": 19.19,
+   "end": 21.08,
+   "camera": "ecu_face",
+   "set": "hangar",
+   "time": "day",
+   "focus": "char:mech",
+   "characters": [
+    {
+     "id": "mech",
+     "slot": "center",
+     "expression": "sleepy",
+     "pose": "down"
+    }
+   ],
+   "props": [],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [],
+   "transition": "cut"
+  },
+  {
+   "start": 21.08,
+   "end": 23.36,
+   "camera": "macro_insert",
+   "set": "hangar",
+   "time": "day",
+   "focus": "prop:0",
+   "characters": [],
+   "props": [
+    {
+     "type": "drill",
+     "slot": "center",
+     "action": "shake",
+     "scale": 1.5
+    }
+   ],
+   "sign": {
+    "text": "3 خروم",
+    "kind": "tag",
+    "slot": "front"
+   },
+   "number": null,
+   "fx": [
+    "sparks"
+   ],
+   "sfx": [
+    "drill"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 23.36,
+   "end": 25.26,
+   "camera": "wide_establish",
+   "set": "hangar",
+   "time": "day",
+   "focus": "char:wb",
+   "characters": [
+    {
+     "id": "wa",
+     "slot": "left",
+     "expression": "laugh",
+     "pose": "belly"
+    },
+    {
+     "id": "wb",
+     "slot": "center",
+     "expression": "laugh",
+     "pose": "flail"
+    },
+    {
+     "id": "wc",
+     "slot": "right",
+     "expression": "laugh",
+     "pose": "belly"
+    },
+    {
+     "id": "mech",
+     "slot": "back",
+     "expression": "neutral",
+     "pose": "hammer"
+    }
+   ],
+   "props": [],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [
+    "crowd_laugh"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 25.26,
+   "end": 26.93,
+   "camera": "medium",
+   "set": "hangar",
+   "time": "day",
+   "focus": "char:chief",
+   "characters": [
+    {
+     "id": "chief",
+     "slot": "center",
+     "expression": "smug",
+     "pose": "throw"
+    },
+    {
+     "id": "mech",
+     "slot": "right",
+     "expression": "shock",
+     "pose": "flail"
+    }
+   ],
+   "props": [],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [
+    "whoosh"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 26.93,
+   "end": 27.96,
+   "camera": "macro_insert",
+   "set": "hangar",
+   "time": "day",
+   "focus": "prop:0",
+   "characters": [],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "center",
+     "color": "#c8ccd4"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "sparks",
+    "smoke"
+   ],
+   "sfx": [
+    "sizzle"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 27.96,
+   "end": 30.02,
+   "camera": "orbit_reveal",
+   "set": "hangar",
+   "time": "day",
+   "focus": "prop:0",
+   "characters": [],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "center",
+     "color": "#eef4ff"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "sparkle"
+   ],
+   "sfx": [
+    "ding"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 30.02,
+   "end": 32.19,
+   "camera": "ecu_face",
+   "set": "hangar",
+   "time": "day",
+   "focus": "char:chief",
+   "characters": [
+    {
+     "id": "chief",
+     "slot": "center",
+     "expression": "smug",
+     "pose": "down"
+    }
+   ],
+   "props": [],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [],
+   "transition": "cut"
+  },
+  {
+   "start": 32.19,
+   "end": 33.12,
+   "camera": "wide_establish",
+   "set": "lab",
+   "time": "day",
+   "focus": "set",
+   "characters": [
+    {
+     "id": "chief",
+     "slot": "left",
+     "expression": "smug",
+     "pose": "cross"
+    },
+    {
+     "id": "mech",
+     "slot": "right",
+     "expression": "neutral",
+     "pose": "down"
+    }
+   ],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "back",
+     "label": "DRILLED",
+     "scale": 0.8
+    },
+    {
+     "type": "wheel",
+     "slot": "back_right",
+     "scale": 2.0,
+     "action": "spin"
+    }
+   ],
+   "sign": {
+    "text": "WIND TUNNEL",
+    "kind": "banner",
+    "slot": "back"
+   },
+   "number": null,
+   "fx": [],
+   "sfx": [
+    "engine"
+   ],
+   "transition": "dissolve"
+  },
+  {
+   "start": 33.12,
+   "end": 34.51,
+   "camera": "macro_insert",
+   "set": "lab",
+   "time": "day",
+   "focus": "prop:0",
+   "characters": [],
+   "props": [
+    {
+     "type": "screen",
+     "slot": "center",
+     "label": "WIND\nMAX"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "rain"
+   ],
+   "sfx": [
+    "wind"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 34.51,
+   "end": 36.19,
+   "camera": "crane_up",
+   "set": "lab",
+   "time": "day",
+   "focus": "prop:0",
+   "characters": [],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "center",
+     "action": "shake"
+    },
+    {
+     "type": "wing",
+     "slot": "back",
+     "action": "shake",
+     "color": "#c8ccd4"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "speedlines",
+    "dust"
+   ],
+   "sfx": [
+    "wind"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 36.19,
+   "end": 37.42,
+   "camera": "medium",
+   "set": "lab",
+   "time": "day",
+   "focus": "char:chief",
+   "characters": [
+    {
+     "id": "chief",
+     "slot": "center",
+     "expression": "smug",
+     "pose": "cross"
+    }
+   ],
+   "props": [],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "dust"
+   ],
+   "sfx": [
+    "wind"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 37.42,
+   "end": 38.74,
+   "camera": "dolly_push_in",
+   "set": "lab",
+   "time": "day",
+   "focus": "prop:0",
+   "characters": [],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "center",
+     "label": "DRILLED",
+     "action": "shake"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [
+    "creak"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 38.74,
+   "end": 40.71,
+   "camera": "ecu_face",
+   "set": "lab",
+   "time": "day",
+   "focus": "char:chief",
+   "characters": [
+    {
+     "id": "chief",
+     "slot": "center",
+     "expression": "smirk",
+     "pose": "down"
+    }
+   ],
+   "props": [],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [
+    "creak"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 40.71,
+   "end": 43.27,
+   "camera": "dolly_push_in",
+   "set": "lab",
+   "time": "day",
+   "focus": "prop:0",
+   "characters": [],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "center",
+     "label": "WELDED",
+     "color": "#c8ccd4",
+     "action": "shake"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "crack"
+   ],
+   "sfx": [
+    "ticks"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 43.27,
+   "end": 45.26,
+   "camera": "wide_establish",
+   "set": "lab",
+   "time": "day",
+   "focus": "prop:0",
+   "characters": [
+    {
+     "id": "chief",
+     "slot": "left",
+     "expression": "shock",
+     "pose": "flail"
+    }
+   ],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "center",
+     "label": "WELDED",
+     "color": "#c8ccd4",
+     "action": "break"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "flash",
+    "smoke",
+    "shake"
+   ],
+   "sfx": [
+    "snap"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 45.26,
+   "end": 46.24,
+   "camera": "ecu_face",
+   "set": "lab",
+   "time": "day",
+   "focus": "char:chief",
+   "characters": [
+    {
+     "id": "chief",
+     "slot": "center",
+     "expression": "angry",
+     "pose": "down",
+     "flush": true
+    }
+   ],
+   "props": [],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [
+    "riser"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 46.24,
+   "end": 48.49,
+   "camera": "ecu_face",
+   "set": "lab",
+   "time": "day",
+   "focus": "char:chief",
+   "characters": [
+    {
+     "id": "chief",
+     "slot": "center",
+     "expression": "angry",
+     "pose": "down",
+     "flush": true,
+     "steam": true
+    }
+   ],
+   "props": [],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [
+    "steam"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 48.49,
+   "end": 50.73,
+   "camera": "macro_insert",
+   "set": "lab",
+   "time": "day",
+   "focus": "sign",
+   "characters": [],
+   "props": [],
+   "sign": {
+    "text": "حاد = يتكسر",
+    "kind": "board",
+    "slot": "back"
+   },
+   "number": null,
+   "fx": [],
+   "sfx": [],
+   "transition": "dissolve"
+  },
+  {
+   "start": 50.73,
+   "end": 52.06,
+   "camera": "macro_insert",
+   "set": "lab",
+   "time": "day",
+   "focus": "prop:0",
+   "characters": [],
+   "props": [
+    {
+     "type": "bag",
+     "slot": "center",
+     "label": "CHIPS",
+     "scale": 1.6
+    }
+   ],
+   "sign": {
+    "text": "اقطع هنا",
+    "kind": "tag",
+    "slot": "front"
+   },
+   "number": null,
+   "fx": [],
+   "sfx": [],
+   "transition": "cut"
+  },
+  {
+   "start": 52.06,
+   "end": 53.9,
+   "camera": "medium",
+   "set": "lab",
+   "time": "day",
+   "focus": "char:wa",
+   "characters": [
+    {
+     "id": "wa",
+     "slot": "center",
+     "expression": "determined",
+     "pose": "raise"
+    }
+   ],
+   "props": [
+    {
+     "type": "bag",
+     "slot": "held",
+     "label": "CHIPS"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [
+    "crunch"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 53.9,
+   "end": 55.44,
+   "camera": "macro_insert",
+   "set": "lab",
+   "time": "day",
+   "focus": "prop:0",
+   "characters": [],
+   "props": [
+    {
+     "type": "bag",
+     "slot": "center",
+     "label": "CHIPS",
+     "action": "break",
+     "scale": 1.6
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "confetti"
+   ],
+   "sfx": [
+    "rip"
+   ],
+   "transition": "cut"
+  },
+  {
+   "start": 55.44,
+   "end": 58.08,
+   "camera": "dolly_push_in",
+   "set": "hangar",
+   "time": "day",
+   "focus": "prop:0",
+   "characters": [],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "center"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "sparkle"
+   ],
+   "sfx": [],
+   "transition": "cut"
+  },
+  {
+   "start": 58.08,
+   "end": 59.89,
+   "camera": "crane_up",
+   "set": "lab",
+   "time": "day",
+   "focus": "sign",
+   "characters": [],
+   "props": [],
+   "sign": {
+    "text": "خرم مدور = أمان",
+    "kind": "board",
+    "slot": "back"
+   },
+   "number": null,
+   "fx": [],
+   "sfx": [],
+   "transition": "cut"
+  },
+  {
+   "start": 59.89,
+   "end": 63.11,
+   "camera": "dolly_pull_out",
+   "set": "hangar",
+   "time": "day",
+   "focus": "char:mech",
+   "characters": [
+    {
+     "id": "mech",
+     "slot": "left",
+     "expression": "smug",
+     "pose": "down",
+     "facing": "right"
+    },
+    {
+     "id": "wa",
+     "slot": "back_left",
+     "expression": "shock",
+     "pose": "down"
+    },
+    {
+     "id": "wc",
+     "slot": "back_right",
+     "expression": "shock",
+     "pose": "down"
+    }
+   ],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "right"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [],
+   "transition": "cut"
+  }
+ ]
+}
