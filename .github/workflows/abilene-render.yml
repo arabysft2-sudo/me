@@ -1,0 +1,153 @@
+# The Abilene Paradox: Arabic 3D toon Short (style-short kit: Remotion 4.0.530 + three.js), composition "Abilene"
+# (1080x1920, 30 fps, 1938 frames = 64.59 s, the narration's own length). three.js renders through SwiftShader/ANGLE
+# (--gl=swangle): the hosted runners have no GPU. 20 parallel jobs render one slice each as PNGs; the assemble job
+# stitches them with ffmpeg at 30 fps and muxes public/abilene/mix.wav (the voice + synthesised effects, no music: channel rule).
+# TEST ONLY: dispatch with frame_range set (e.g. 0-29) to render one small range and upload the PNGs.
+name: Abilene Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      frame_range:
+        description: 'Test only: frame range START-END (e.g. 0-29). Leave empty for the full 20-job matrix.'
+        required: false
+        default: ''
+      total_frames:
+        description: 'Total frames (1938 = 64.59 s at 30 fps)'
+        required: false
+        default: '1938'
+      quality:
+        description: '0 = one subframe a frame; 1 = motion blur (slower)'
+        required: false
+        default: '0'
+
+permissions:
+  contents: read
+
+env:
+  PROGRAM_DIR: abilene-paradox
+
+jobs:
+  render-slice:
+    name: Render slice ${{ matrix.slice }}
+    if: ${{ inputs.frame_range == '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        slice: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: abilene-paradox/package-lock.json
+      - name: Install npm dependencies
+        working-directory: ${{ env.PROGRAM_DIR }}
+        run: npm install --no-audit --no-fund
+      - name: Install Remotion headless Chrome
+        working-directory: ${{ env.PROGRAM_DIR }}
+        run: npx remotion browser ensure
+      - name: Render frame slice
+        working-directory: ${{ env.PROGRAM_DIR }}
+        env:
+          REMOTION_TMP: ${{ runner.temp }}/remotion-tmp
+          TMPDIR: ${{ runner.temp }}/remotion-tmp
+        run: |
+          mkdir -p "$RUNNER_TEMP/remotion-tmp" frames
+          TOTAL=${{ inputs.total_frames }}
+          PER=$(( (TOTAL + 19) / 20 ))
+          START=$(( ${{ matrix.slice }} * PER ))
+          END=$(( START + PER - 1 ))
+          if [ "$END" -ge "$TOTAL" ]; then END=$(( TOTAL - 1 )); fi
+          echo "Rendering frames $START-$END of $TOTAL (slice ${{ matrix.slice }})"
+          npx remotion render src/index.ts Abilene --frames=$START-$END --sequence --image-format=png \
+            --props='{"film":"Abilene","quality":${{ inputs.quality }},"scale":1,"captions":true,"audio":false}' \
+            --output=frames --gl=swangle --concurrency=2 --timeout=600000
+          echo "Frames rendered: $(ls frames | wc -l)"
+      - name: Upload frames artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.slice }}
+          path: abilene-paradox/frames/
+          retention-days: 7
+
+  render-test:
+    name: Render test range ${{ inputs.frame_range }}
+    if: ${{ inputs.frame_range != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: abilene-paradox/package-lock.json
+      - name: Install npm dependencies
+        working-directory: ${{ env.PROGRAM_DIR }}
+        run: npm install --no-audit --no-fund
+      - name: Install Remotion headless Chrome
+        working-directory: ${{ env.PROGRAM_DIR }}
+        run: npx remotion browser ensure
+      - name: Render test frames
+        working-directory: ${{ env.PROGRAM_DIR }}
+        env:
+          REMOTION_TMP: ${{ runner.temp }}/remotion-tmp
+          TMPDIR: ${{ runner.temp }}/remotion-tmp
+        run: |
+          mkdir -p "$RUNNER_TEMP/remotion-tmp" frames
+          time npx remotion render src/index.ts Abilene --frames=${{ inputs.frame_range }} --sequence --image-format=png \
+            --props='{"film":"Abilene","quality":${{ inputs.quality }},"scale":1,"captions":true,"audio":false}' \
+            --output=frames --gl=swangle --concurrency=1 --timeout=1500000
+          echo "Frames rendered: $(ls frames | wc -l)"
+      - name: Upload test frames artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frames-test
+          path: abilene-paradox/frames/
+          retention-days: 7
+
+  assemble:
+    name: Assemble final.mp4
+    if: ${{ inputs.frame_range == '' }}
+    needs: render-slice
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Download all frame artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          merge-multiple: true
+          path: frames
+      - name: Stitch frames and mux the voice
+        run: |
+          echo "Frame files: $(ls frames | wc -l)"
+          mkdir -p seq
+          python3 - <<'PY'
+          import os, re, shutil
+          files = [f for f in os.listdir('frames') if f.lower().endswith('.png')]
+          def num(f):
+              m = re.findall(r'(\d+)', f)
+              return int(m[-1]) if m else -1
+          files.sort(key=num)
+          print(f"{len(files)} frames, first={files[0]}, last={files[-1]}")
+          for i, f in enumerate(files):
+              shutil.copyfile(os.path.join('frames', f), f'seq/{i:04d}.png')
+          PY
+          ffmpeg -y -framerate 30 -i seq/%04d.png -i abilene-paradox/public/abilene/mix.wav \
+            -map 0:v:0 -map 1:a:0 -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -r 30 \
+            -c:a aac -b:a 192k -t 64.59 -movflags +faststart final.mp4
+          ls -lh final.mp4
+          ffprobe -v error -show_entries format=duration:stream=nb_frames -of default=nw=1 final.mp4
+      - name: Upload final video artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-video
+          path: final.mp4
+          retention-days: 30
