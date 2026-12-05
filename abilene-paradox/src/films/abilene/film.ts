@@ -249,7 +249,7 @@ function shots(): Shot[] {
         const k = easeOutCubic(remap(t, W.n85, W.summer));
         const n = V(Math.sin(SIGN_RY), 0, Math.cos(SIGN_RY));
         const c = SIGN85.clone().add(V(0, 3.4, 0));
-        return { pos: c.clone().addScaledVector(n, lerp(5.2, 3.4, k)).add(V(lerp(0.6, 0.3, k), lerp(-0.4, -0.2, k), 0)), tgt: c, fov: 44 };
+        return { pos: c.clone().addScaledVector(n, lerp(12.0, 9.0, k)).add(V(lerp(0.8, 0.4, k), lerp(-0.6, -0.3, k), 0)), tgt: c, fov: 46 };
       },
       act: (t, f) => {
         f.drive(sOpen(t), t);
@@ -281,7 +281,7 @@ function shots(): Shot[] {
       aperture: 2.5,
       cam: (t) => {
         const k = easeOutCubic(remap(t, W.food, W.nobody));
-        return { pos: PLATE.clone().add(V(lerp(0.15, 0.08, k), lerp(0.42, 0.3, k), lerp(0.62, 0.44, k))), tgt: PLATE.clone().add(V(0, 0.03, 0)), fov: 42 };
+        return { pos: PLATE.clone().add(V(lerp(0.2, 0.12, k), lerp(0.62, 0.46, k), lerp(0.9, 0.66, k))), tgt: PLATE.clone().add(V(0, 0.03, 0)), fov: 42 };
       },
       act: (t, f) => f.flyAt(t),
     },
@@ -307,7 +307,7 @@ function shots(): Shot[] {
       cam: (t) => {
         const h = head('jerry', STUDY.clone().add(V(0.6, 0, -1.7)));
         const k = easeOutCubic(remap(t, W.jerry, W.wife));
-        return { pos: h.clone().add(V(lerp(1.0, 0.6, k), lerp(-0.05, 0.0, k), lerp(4.0, 2.7, k))), tgt: h.clone().add(V(-0.45, -0.2, 0)), fov: 42 };
+        return { pos: h.clone().add(V(lerp(-0.45, -0.2, k), lerp(0.3, 0.2, k), lerp(4.0, 2.7, k))), tgt: h.clone().add(V(-0.45, -0.2, 0)), fov: 42 };
       },
       act: (t, f) => f.put('jerry', STUDY.clone().add(V(0.6, 0, -1.7)), { face: 'smug', arms: 'point', turn: -0.5, look: -0.6, talk: undefined }),
     },
@@ -351,7 +351,7 @@ function shots(): Shot[] {
       hand: 1.0,
       cam: (t) => {
         const k = easeInOutSine(remap(t, W.storm, W.all));
-        return { pos: V(lerp(-3, -4, k), lerp(4.5, 1.8, k), lerp(8, 7, k)), tgt: V(-30, lerp(4, 3, k), lerp(-4, -2, k)), fov: 54 };
+        return { pos: V(lerp(7, 6, k), lerp(4.0, 1.7, k), lerp(14, 12, k)), tgt: V(-22, lerp(4.5, 3.5, k), lerp(-6, -4, k)), fov: 56 };
       },
       act: (t, f) => {
         f.stormOn = true;
@@ -365,7 +365,7 @@ function shots(): Shot[] {
       hand: 0.5,
       cam: (t) => {
         const k = easeOutCubic(remap(t, W.all, W.domino));
-        return { pos: V(lerp(5.2, 4.2, k), lerp(2.3, 2.1, k), lerp(6.4, 5.2, k)), tgt: V(-0.4, 1.35, 1.3), fov: 48 };
+        return { pos: V(lerp(1.4, 1.0, k), lerp(2.4, 2.2, k), lerp(8.2, 7.0, k)), tgt: V(0, 1.35, 1.3), fov: 56 };
       },
       act: (t, f) => f.sit(t, { jerry: { face: 'sleepy', arms: 'fan', phase: t * 0.5 }, wife: { face: 'neutral' }, fil: { face: 'smug' }, mil: { face: 'sleepy' } }),
     },
@@ -392,7 +392,7 @@ function shots(): Shot[] {
         const k = easeInOutSine(remap(t, W.juice, W.fan));
         const a = lerp(-0.4, 0.3, k);
         const c = PITCHER.clone().add(V(0, 0.2, 0));
-        return { pos: c.clone().add(V(Math.sin(a) * 0.75, lerp(0.12, 0.06, k), Math.cos(a) * 0.75)), tgt: c, fov: 40 };
+        return { pos: c.clone().add(V(Math.sin(a) * 1.05, lerp(0.16, 0.1, k), Math.cos(a) * 1.05)), tgt: c, fov: 40 };
       },
       act: (t, f) => {
         f.iceBob(t);
@@ -436,7 +436,7 @@ function shots(): Shot[] {
         const k = easeOutCubic(remap(t, W.abilene, W.cafe));
         const n = V(Math.sin(SIGN_RY), 0, Math.cos(SIGN_RY));
         const c = TOWN.clone().add(V(0, 2.9, 0));
-        return { pos: c.clone().addScaledVector(n, lerp(5.5, 3.2, k)).add(V(0, lerp(-0.6, -0.3, k), 0)), tgt: c, fov: 44 };
+        return { pos: c.clone().addScaledVector(n, lerp(9.0, 6.4, k)).add(V(0, lerp(-0.8, -0.4, k), 0)), tgt: c, fov: 46 };
       },
       act: (t, f) => f.sunShow(),
     },
@@ -447,7 +447,7 @@ function shots(): Shot[] {
       hand: 0.5,
       cam: (t) => {
         const k = easeInOutSine(remap(t, W.cafe, W.thought));
-        return { pos: CAFE_EXT.clone().add(V(lerp(-4, -3, k), lerp(1.6, 4.5, k), lerp(16, 13, k))), tgt: CAFE_EXT.clone().add(V(0, lerp(3.5, 7.0, k), -1.5)), fov: 50 };
+        return { pos: CAFE_EXT.clone().add(V(lerp(-4, -3, k), lerp(1.6, 4.5, k), lerp(30, 26, k))), tgt: CAFE_EXT.clone().add(V(0, lerp(3.5, 6.2, k), -1.5)), fov: 56 };
       },
     },
     {
@@ -553,7 +553,7 @@ function shots(): Shot[] {
       cam: (t) => {
         const s = sMid(t);
         const c = carPt(s, V(0.81, 1.22, 0.33));
-        return { pos: carPt(s, V(0.3, 1.27, lerp(0.42, 0.36, remap(t, W.hours, W.there)))), tgt: c, fov: 40 };
+        return { pos: carPt(s, V(0.3, 1.27, lerp(0.42, 0.36, remap(t, W.hours, W.there)))), tgt: c, fov: 62 };
       },
       act: (t, f) => {
         f.drive(sMid(t), t);
@@ -598,7 +598,7 @@ function shots(): Shot[] {
       aperture: 3,
       cam: (t) => {
         const k = easeOutCubic(remap(t, W.eat, W.ad));
-        return { pos: PLATE.clone().add(V(lerp(-0.3, -0.2, k), lerp(0.22, 0.16, k), lerp(0.36, 0.28, k))), tgt: PLATE.clone().add(V(0, 0.03, 0)), fov: 40 };
+        return { pos: PLATE.clone().add(V(lerp(-0.42, -0.3, k), lerp(0.42, 0.32, k), lerp(0.62, 0.48, k))), tgt: PLATE.clone().add(V(0, 0.03, 0)), fov: 40 };
       },
       act: (t, f) => f.flyAt(t, true),
     },
@@ -625,7 +625,7 @@ function shots(): Shot[] {
       hand: 0.3,
       cam: (t) => {
         const k = easeInOutSine(remap(t, W.back, W.asked));
-        return { pos: V(lerp(4.8, 4.0, k), lerp(2.2, 2.0, k), lerp(6.0, 4.9, k)), tgt: V(-0.3, 1.4, 1.3), fov: 46 };
+        return { pos: V(lerp(1.5, 1.0, k), lerp(2.2, 2.0, k), lerp(6.8, 5.6, k)), tgt: V(-0.3, 1.4, 1.3), fov: 46 };
       },
       act: (t, f) => f.sit(t, { jerry: { face: 'sleepy', soot: 0.15 }, wife: { face: 'neutral', soot: 0.15 }, fil: { face: 'sleepy', soot: 0.2 }, mil: { face: 'neutral', soot: 0.15 } }),
     },
@@ -659,9 +659,17 @@ function shots(): Shot[] {
     {
       // her mother confessed she wanted to stay home: angry, pointing at the house behind her
       id: '36 close: the mother-in-law confesses',
-      a: W.milConf, b: W.pair, look: { ...EVENING, shadow: [-1.5, 1.2, 4] },
+      a: W.milConf, b: T(107), look: { ...EVENING, shadow: [-1.5, 1.2, 4] },
       aperture: 1.5,
-      cam: (t) => cuMove(seatHead('mil'), t, W.milConf, W.pair, 2.6, 2.2, 0.4, 0.25),
+      cam: (t) => cuMove(seatHead('mil'), t, W.milConf, T(107), 2.6, 2.2, 0.4, 0.3),
+      act: (t, f) => f.sit(t, { mil: { face: 'angry', arms: 'point', turn: -0.6, talk: mouth(t), flush: 0.6, flushColor: '#e8343a', emanata: 1 } }),
+    },
+    {
+      // she wanted to stay home: the reverse angle, a push in on the red face
+      id: '36b push: stay home',
+      a: T(107), b: W.pair, look: { ...EVENING, shadow: [-1.5, 1.2, 4] },
+      aperture: 1.5,
+      cam: (t) => cuMove(seatHead('mil'), t, T(107), W.pair, 1.8, 1.4, -0.25, -0.15, 0.08),
       act: (t, f) => f.sit(t, { mil: { face: 'angry', arms: 'point', turn: -0.6, talk: mouth(t), flush: 0.6, flushColor: '#e8343a', emanata: 1 } }),
     },
     {
@@ -672,24 +680,40 @@ function shots(): Shot[] {
       cam: (t) => {
         const k = easeInOutSine(remap(t, W.pair, W.last));
         const c = seatHead('wife').lerp(seatHead('jerry'), 0.5);
-        return { pos: c.clone().add(V(lerp(1.4, 1.0, k), 0.1, lerp(3.4, 3.0, k))), tgt: c.clone().add(V(0, -0.2, 0)), fov: 44 };
+        return { pos: c.clone().add(V(lerp(0.3, 0.1, k), 0.15, lerp(3.6, 3.1, k))), tgt: c.clone().add(V(0, -0.2, 0)), fov: 44 };
       },
       act: (t, f) => f.sit(t, { jerry: { face: 'angry', arms: 'point', turn: -0.7, talk: mouth(t), flush: 0.5, flushColor: '#e8343a' }, wife: { face: 'angry', arms: 'point', turn: -0.7, talk: mouth(t + 0.13), flush: 0.5, flushColor: '#e8343a' } }),
     },
     {
       // and the last to confess was the one who suggested it: a push in, he shrinks
       id: '38 push: the last one',
-      a: W.last, b: W.me, look: { ...EVENING, shadow: [-0.5, 1.2, 4] },
+      a: W.last, b: T(124), look: { ...EVENING, shadow: [-0.5, 1.2, 4] },
+      aperture: 1.0,
+      cam: (t) => cuMove(seatHead('fil'), t, W.last, T(124), 4.6, 3.8, 0.45, 0.4, 0.3, 44),
+      act: (t, f) => f.sit(t, { fil: { face: 'worried', turn: 0.1, emanata: smoothstep(W.last + 1, W.last + 1.5, t), flush: 0.4 * smoothstep(W.last + 0.5, W.last + 2, t), flushColor: '#c8a0e0' }, mil: { face: 'angry', arms: 'point', turn: 0.6 }, wife: { face: 'angry', arms: 'point', turn: -0.6 } }),
+    },
+    {
+      // the one who suggested it: a push in, the sweat drop
+      id: '38b push: who suggested it',
+      a: T(124), b: W.me, look: { ...EVENING, shadow: [-0.5, 1.2, 4] },
       aperture: 1.5,
-      cam: (t) => cuMove(seatHead('fil'), t, W.last, W.me, 3.6, 2.4, 0.15, 0.1),
+      cam: (t) => cuMove(seatHead('fil'), t, T(124), W.me, 2.4, 1.8, 0.55, 0.5, 0.15),
       act: (t, f) => f.sit(t, { fil: { face: 'worried', turn: 0.1, emanata: smoothstep(W.last + 1, W.last + 1.5, t), flush: 0.4 * smoothstep(W.last + 0.5, W.last + 2, t), flushColor: '#c8a0e0' }, mil: { face: 'angry', arms: 'point', turn: 0.6 }, wife: { face: 'angry', arms: 'point', turn: -0.6 } }),
     },
     {
       // I didn't want to go! I thought you were bored: his close-up, a helpless shrug
       id: '39 close: I thought you were bored',
-      a: W.me, b: W.named, look: { ...EVENING, shadow: [-0.5, 1.2, 4] },
+      a: W.me, b: T(131), look: { ...EVENING, shadow: [-0.5, 1.2, 4] },
       aperture: 1.5,
-      cam: (t) => cuMove(seatHead('fil'), t, W.me, W.named, 2.3, 1.9, -0.1, 0.05),
+      cam: (t) => cuMove(seatHead('fil'), t, W.me, T(131), 2.9, 2.6, 0.45, 0.4, 0.15),
+      act: (t, f) => f.sit(t, { fil: { face: 'worried', arms: 'shrug', armsFrom: 'down', armsK: smoothstep(W.me, W.me + 0.4, t), talk: mouth(t), turn: 0.0, emanata: 1 } }),
+    },
+    {
+      // I thought you were bored: closer, from the other side of the pitcher
+      id: '39b close: bored',
+      a: T(131), b: W.named, look: { ...EVENING, shadow: [-0.5, 1.2, 4] },
+      aperture: 1.5,
+      cam: (t) => cuMove(seatHead('fil'), t, T(131), W.named, 1.7, 1.4, 0.15, 0.25, 0.1),
       act: (t, f) => f.sit(t, { fil: { face: 'worried', arms: 'shrug', armsFrom: 'down', armsK: smoothstep(W.me, W.me + 0.4, t), talk: mouth(t), turn: 0.0, emanata: 1 } }),
     },
     {
@@ -712,7 +736,7 @@ function shots(): Shot[] {
       cam: (t) => {
         const k = easeOutCubic(remap(t, W.y74, W.paradox));
         const c = JOURNAL.clone().add(V(0.01, 0.01, -0.06));
-        return { pos: c.clone().add(V(lerp(0.02, 0.0, k), lerp(0.42, 0.3, k), lerp(0.3, 0.2, k))), tgt: c, fov: 40 };
+        return { pos: c.clone().add(V(lerp(0.02, 0.0, k), lerp(0.62, 0.46, k), lerp(0.42, 0.3, k))), tgt: c, fov: 40 };
       },
     },
     {
@@ -761,7 +785,7 @@ function shots(): Shot[] {
       aperture: 3,
       cam: (t) => {
         const k = easeOutCubic(remap(t, W.want, W.because));
-        return { pos: PLATE.clone().add(V(0.0, lerp(0.5, 0.36, k), lerp(0.3, 0.22, k))), tgt: PLATE.clone(), fov: 40 };
+        return { pos: PLATE.clone().add(V(0.05, lerp(0.72, 0.56, k), lerp(0.5, 0.4, k))), tgt: PLATE.clone(), fov: 40 };
       },
       act: (t, f) => f.flyAt(t),
     },
@@ -773,7 +797,7 @@ function shots(): Shot[] {
       hand: 0.3,
       cam: (t) => {
         const k = easeInOutSine(remap(t, W.because, W.end - 0.4));
-        return { pos: V(lerp(3.2, 6, k), lerp(2.0, 13, k), lerp(5.2, 18, k)), tgt: V(lerp(0, 4, k), lerp(1.45, 1.0, k), lerp(1.3, 9, k)), fov: lerp(46, 54, k) };
+        return { pos: V(lerp(0.9, -0.5, k), lerp(2.0, 4.2, k), lerp(5.8, 13.5, k)), tgt: V(lerp(0, 1.2, k), lerp(1.45, 1.5, k), lerp(1.3, 2.5, k)), fov: lerp(46, 52, k) };
       },
       act: (t, f) => {
         f.sit(t, { mil: { face: 'worried', turn: 0.7, look: 0.8 }, fil: { face: 'worried', turn: 0.7, look: 0.8 }, wife: { face: 'worried', turn: -0.7, look: -0.8 }, jerry: { face: 'worried', turn: -0.7, look: -0.8 } });

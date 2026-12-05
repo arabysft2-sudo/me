@@ -482,8 +482,8 @@ function buildCar(scene: THREE.Scene): Car {
   box(0.05, 0.05, 1.8, chrome, g, 0.95, 1.25, 0);
   // the steering wheel in front of the left seat
   const tiltG = new THREE.Group();
-  tiltG.position.set(0.68, 1.3, -0.45);
-  tiltG.rotation.z = 0.5;
+  tiltG.position.set(0.62, 1.1, -0.45); // low and flat, clear of the faces through the windscreen
+  tiltG.rotation.z = 0.95;
   g.add(tiltG);
   const steer = new THREE.Group();
   tiltG.add(steer);
@@ -916,7 +916,7 @@ export function buildWorld(scene: THREE.Scene): World {
     box(14, 1.0, 0.22, flat('#f4efe2', 0.7), cafe, C.x, 0.5, C.z - 4.98); // a wainscot
     box(14, 0.2, 10, flat('#f8f6f0', 0.9), cafe, C.x, 4.1, C.z);
     // the neon sign over the counter
-    const neon = signTex([['CAFETERIA', 0.7]], '#2a1830', '#ff6fb8', 1024, 256, true);
+    const neon = signTex([['CAFETERIA', 0.5]], '#2a1830', '#ff6fb8', 1024, 256, true);
     panel(5.2, 1.3, texMat(neon, 0.4, 1.4), cafe, C.x, 3.1, C.z - 4.88);
     // the steam counter: chrome trays of food under a sneeze guard
     box(8, 1.0, 1.0, flat('#d8dde2', 0.25, 0.8), cafe, C.x, 0.5, C.z - 3.6);
@@ -949,7 +949,7 @@ export function buildWorld(scene: THREE.Scene): World {
       box(2.2, 1.6, 0.1, flat('#2b4a6e', 0.15, 0.3), cafe, E.x - 4.5 + i * 3, 2.0, E.z + 0.01);
       box(2.6, 0.12, 1.2, flat(i % 2 ? '#fbf8f0' : '#e8302a', 0.7), cafe, E.x - 4.5 + i * 3, 3.2, E.z + 0.5).rotation.x = 0.35;
     }
-    const big = signTex([['CAFETERIA', 0.55], ['EAT HERE', 0.25, '#e8302a']], '#fbf6ea', '#1f4a7a', 1024, 512);
+    const big = signTex([['CAFETERIA', 0.34], ['EAT HERE', 0.25, '#e8302a']], '#fbf6ea', '#1f4a7a', 1024, 512);
     for (const dx of [-2.6, 2.6]) box(0.18, 3.4, 0.18, flat('#c8ccd2', 0.3, 0.7), cafe, E.x + dx, 6.0, E.z - 1.5);
     panel(6.2, 3.1, texMat(big, 0.5, 0.25), cafe, E.x, 7.6, E.z - 1.45);
     box(6.4, 3.3, 0.12, flat('#e8302a', 0.6), cafe, E.x, 7.6, E.z - 1.55);
@@ -1008,7 +1008,7 @@ export function buildWorld(scene: THREE.Scene): World {
   const carDust = new PuffSystem(dustPuffs(V(0, 0, 0), V(1.8, 0.3, 0.6), 500, -2, 70, 0.8, V(0, 0.25, -14), 503, 1.4), '#e2c08e', 503);
   scene.add(carDust.mesh);
   const steam = new PuffSystem(dustPuffs(V(PLATE.x, PLATE.y + 0.05, PLATE.z), V(0.12, 0.02, 0.12), 18, -2, 70, 0.03, V(0, 0.02, 0), 504, 1.1), '#f4f0e8', 504);
-  cafe.add(steam.mesh);
+  // (no steam: at macro distance its puffs read as white blobs over the plate)
   for (const p of [storm, roadDust, carDust, steam]) {
     p.mat.uniforms.uSun.value.copy(SUN_DIR);
     p.mat.uniforms.uSunCol.value.setRGB(0.75, 0.66, 0.52);
@@ -1026,6 +1026,7 @@ export function buildWorld(scene: THREE.Scene): World {
       w.rotation.x = -Math.PI / 2 + s * 0.4;
       w.scale.set(1.4, 0.7, 1);
     }
+    fly.scale.setScalar(1.7); // big enough to read at the plate's new distance
     scene.add(fly);
   }
   const lampLight = new THREE.PointLight('#ffb366', 0, 0, 2);
