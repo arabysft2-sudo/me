@@ -1,0 +1,307 @@
+# Shorts Factory: an agent drops factory/inbox/<job>/{voice.wav|voice.mp3, timestamps.txt[, notes.txt]} and pushes;
+# this workflow makes the finished Short with no one in the loop (factory/README.md).
+#   prepare : words + factory/BIBLE_COMPACT.md -> shot list (override file | LLM API if LLM_API_KEY | local Qwen via
+#             llama.cpp in this runner) -> rules pass (enforce.py) -> job.json + mix.wav (voice untouched + light SFX)
+#   render  : 20 parallel slices of the generic three.js-in-Remotion renderer (factory/renderer), PNG frames
+#   assemble: ffmpeg at 30 fps, exactly floor(duration x 30) frames, QC report + stills, commit factory/outbox/<job>/,
+#             MP4 attached to the GitHub Release short-<job> (public download link) and the final-video artifact.
+name: Shorts Factory
+
+on:
+  push:
+    paths:
+      - 'factory/inbox/**'
+  workflow_dispatch:
+    inputs:
+      job:
+        description: 'Job folder name under factory/inbox/'
+        required: true
+      ignore_override:
+        description: 'true = ignore shotlist.override.json (test the model path)'
+        required: false
+        default: 'false'
+      frame_range:
+        description: 'Test only: render just this frame range (e.g. 0-29) as PNGs, no assemble'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: factory-${{ github.event_name == 'workflow_dispatch' && inputs.job || github.sha }}
+  cancel-in-progress: false
+
+env:
+  LLAMA_TAG: b13019
+  LOCAL_MODEL_REPO: unsloth/Qwen3.5-4B-GGUF
+  LOCAL_MODEL_FILE: Qwen3.5-4B-Q4_K_M.gguf
+
+jobs:
+  prepare:
+    name: Prepare (shot list + audio)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    outputs:
+      job: ${{ steps.pick.outputs.job }}
+      frames: ${{ steps.prep.outputs.frames }}
+      source: ${{ steps.prep.outputs.source }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Pick the job
+        id: pick
+        env:
+          INPUT_JOB: ${{ inputs.job }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          JOB="$INPUT_JOB"
+          if [ -z "$JOB" ]; then
+            if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE" 2>/dev/null; then
+              CHANGED=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- factory/inbox)
+            else
+              CHANGED=$(git show --name-only --pretty=format: "$GITHUB_SHA" -- factory/inbox)
+            fi
+            for d in $(echo "$CHANGED" | awk -F/ 'NF>=4{print $3}' | sort -u); do
+              if ls factory/inbox/$d/*.wav factory/inbox/$d/*.mp3 >/dev/null 2>&1 && [ -f factory/inbox/$d/timestamps.txt ]; then JOB=$d; fi
+            done
+          fi
+          if [ -n "$JOB" ] && [ ! -d "factory/inbox/$JOB" ]; then echo "::error::no folder factory/inbox/$JOB"; exit 1; fi
+          if [ -z "$JOB" ]; then echo "::notice::no complete job (voice + timestamps.txt) in this push"; fi
+          echo "job=$JOB" >> "$GITHUB_OUTPUT"
+          echo "Job: ${JOB:-none}"
+      - uses: actions/setup-python@v5
+        if: steps.pick.outputs.job != ''
+        with:
+          python-version: '3.12'
+      - name: Install tools
+        if: steps.pick.outputs.job != ''
+        run: |
+          pip install -q numpy scipy pillow jsonschema
+          which ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+      - name: Choose the shot-list source
+        if: steps.pick.outputs.job != ''
+        id: mode
+        env:
+          HAS_KEY: ${{ secrets.LLM_API_KEY != '' }}
+          IGNORE: ${{ inputs.ignore_override }}
+          JOB: ${{ steps.pick.outputs.job }}
+        run: |
+          if [ -f "factory/inbox/$JOB/shotlist.override.json" ] && [ "$IGNORE" != "true" ]; then M=override
+          elif [ "$HAS_KEY" = "true" ]; then M=api
+          else M=local; fi
+          echo "mode=$M" >> "$GITHUB_OUTPUT"; echo "Shot list source: $M"
+      - name: Cache llama.cpp + local model
+        if: steps.mode.outputs.mode == 'local'
+        uses: actions/cache@v4
+        with:
+          path: ~/llm
+          key: llm-${{ env.LLAMA_TAG }}-${{ env.LOCAL_MODEL_FILE }}
+      - name: Start the local model (llama.cpp server)
+        if: steps.mode.outputs.mode == 'local'
+        run: |
+          mkdir -p ~/llm && cd ~/llm
+          if [ ! -x llama-$LLAMA_TAG/llama-server ]; then
+            curl -sSfL -o llama.tgz "https://github.com/ggml-org/llama.cpp/releases/download/$LLAMA_TAG/llama-$LLAMA_TAG-bin-ubuntu-x64.tar.gz"
+            tar xzf llama.tgz && rm llama.tgz
+          fi
+          if [ ! -s "$LOCAL_MODEL_FILE" ]; then
+            curl -sSfL -o "$LOCAL_MODEL_FILE" "https://huggingface.co/$LOCAL_MODEL_REPO/resolve/main/$LOCAL_MODEL_FILE"
+          fi
+          ls -la ~/llm
+          nohup ./llama-$LLAMA_TAG/llama-server -m "$LOCAL_MODEL_FILE" -c 12288 -np 1 -t $(nproc) --jinja --port 8080 > ~/llm/server.log 2>&1 &
+          for i in $(seq 1 120); do
+            if curl -sf localhost:8080/health >/dev/null; then echo "server up after ${i}s"; break; fi; sleep 1
+          done
+          curl -sf localhost:8080/health
+          echo "LOCAL_LLM_URL=http://127.0.0.1:8080/v1" >> "$GITHUB_ENV"
+          echo "LOCAL_LLM_MODEL=${LOCAL_MODEL_FILE%.gguf}" >> "$GITHUB_ENV"
+      - name: Prepare the job
+        if: steps.pick.outputs.job != ''
+        id: prep
+        env:
+          JOB: ${{ steps.pick.outputs.job }}
+          IGNORE: ${{ inputs.ignore_override }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          LLM_PRESET: ${{ vars.LLM_PRESET }}
+          LLM_CHUNK: ${{ vars.LLM_CHUNK }}
+          LLM_SCHEMA_MODE: ${{ vars.LLM_SCHEMA_MODE }}
+        run: |
+          EXTRA=""; if [ "$IGNORE" = "true" ]; then EXTRA="--no-override"; fi
+          time python3 factory/pipeline/prepare.py --job "$JOB" $EXTRA
+          B=factory/build/$JOB
+          echo "frames=$(python3 -c "import json;print(json.load(open('$B/job.json'))['frames'])")" >> "$GITHUB_OUTPUT"
+          echo "source=$(python3 -c "import json;print(json.load(open('$B/prepare.json'))['source'])")" >> "$GITHUB_OUTPUT"
+          cat $B/SHOTLIST.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Local model log
+        if: always() && steps.mode.outputs.mode == 'local'
+        run: grep -E "eval time|prompt eval|error" ~/llm/server.log | tail -40 || true
+      - uses: actions/upload-artifact@v4
+        if: steps.pick.outputs.job != ''
+        with:
+          name: build
+          path: factory/build/${{ steps.pick.outputs.job }}/
+          retention-days: 7
+
+  render:
+    name: Render slice ${{ matrix.slice }}
+    needs: prepare
+    if: needs.prepare.outputs.job != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        slice: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: factory/renderer/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: build
+          path: build
+      - name: Install the job into the renderer
+        run: |
+          cp build/job.json factory/renderer/src/job.json
+          mkdir -p factory/renderer/public/job && cp build/mix.wav factory/renderer/public/job/mix.wav
+      - name: Install npm dependencies
+        working-directory: factory/renderer
+        run: npm install --no-audit --no-fund
+      - name: Install Remotion headless Chrome
+        working-directory: factory/renderer
+        run: npx remotion browser ensure
+      - name: Render frame slice
+        working-directory: factory/renderer
+        env:
+          REMOTION_TMP: ${{ runner.temp }}/remotion-tmp
+          TMPDIR: ${{ runner.temp }}/remotion-tmp
+          RANGE: ${{ inputs.frame_range }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/remotion-tmp" frames
+          TOTAL=${{ needs.prepare.outputs.frames }}
+          COMP=$(npx remotion compositions src/index.ts 2>/dev/null | awk '$1=="Short"{print $4}')
+          echo "Composition Short: ${COMP} frames (job: ${TOTAL})"
+          if [[ "$COMP" =~ ^[0-9]+$ ]] && [ "$COMP" -lt "$TOTAL" ]; then TOTAL=$COMP; fi
+          if [ -n "$RANGE" ]; then
+            if [ "${{ matrix.slice }}" != "0" ]; then echo "test range: slice 0 only"; exit 0; fi
+            START=${RANGE%-*}; END=${RANGE#*-}
+          else
+            PER=$(( (TOTAL + 19) / 20 ))
+            START=$(( ${{ matrix.slice }} * PER ))
+            END=$(( START + PER - 1 ))
+            if [ "$END" -ge "$TOTAL" ]; then END=$(( TOTAL - 1 )); fi
+            if [ "$START" -gt "$END" ]; then echo "Nothing to render in this slice"; exit 0; fi
+          fi
+          echo "Rendering frames $START-$END of $TOTAL"
+          time npx remotion render src/index.ts Short --frames=$START-$END --sequence --image-format=png \
+            --props='{"film":"Short","quality":0,"scale":1,"captions":true,"audio":false}' \
+            --output=frames --gl=swangle --concurrency=2 --timeout=600000
+          echo "Frames rendered: $(ls frames | wc -l)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.slice }}
+          path: factory/renderer/frames/
+          retention-days: 3
+          if-no-files-found: ignore
+
+  assemble:
+    name: Assemble, QC, publish
+    needs: [prepare, render]
+    if: needs.prepare.outputs.job != '' && inputs.frame_range == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      JOB: ${{ needs.prepare.outputs.job }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install tools
+        run: |
+          pip install -q numpy scipy pillow jsonschema
+          which ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          merge-multiple: true
+          path: frames
+      - uses: actions/download-artifact@v4
+        with:
+          name: build
+          path: factory/build/${{ needs.prepare.outputs.job }}
+      - name: Stitch frames and mux the audio
+        run: |
+          B=factory/build/$JOB
+          FRAMES=${{ needs.prepare.outputs.frames }}
+          DUR=$(python3 -c "import json;print(json.load(open('$B/job.json'))['duration'])")
+          mkdir -p seq
+          python3 - <<'PY'
+          import os, re, shutil
+          files = [f for f in os.listdir('frames') if f.lower().endswith('.png')]
+          num = lambda f: int(re.findall(r'(\d+)', f)[-1])
+          files.sort(key=num)
+          print(f"{len(files)} frames, first={files[0]}, last={files[-1]}")
+          for i, f in enumerate(files):
+              shutil.move(os.path.join('frames', f), f'seq/{i:05d}.png')
+          PY
+          N=$(ls seq | wc -l)
+          if [ "$N" -ne "$FRAMES" ]; then echo "::error::have $N frames, expected $FRAMES"; exit 1; fi
+          ffmpeg -y -loglevel error -framerate 30 -i seq/%05d.png -i $B/mix.wav -map 0:v:0 -map 1:a:0 \
+            -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -r 30 -frames:v $FRAMES \
+            -c:a aac -b:a 192k -t $DUR -movflags +faststart final.mp4
+          ls -lh final.mp4
+          ffprobe -v error -count_packets -show_entries format=duration:stream=nb_read_packets -of default=nw=1 final.mp4
+      - name: Publish the release
+        id: rel
+        run: |
+          TAG="short-$JOB"
+          SRC="${{ needs.prepare.outputs.source }}"
+          cp final.mp4 "$JOB.mp4"
+          NOTES="Short \`$JOB\` · shot list: $SRC · run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$JOB.mp4" --clobber
+            gh release edit "$TAG" --notes "$NOTES"
+          else
+            gh release create "$TAG" "$JOB.mp4" --target "$GITHUB_SHA" --title "Short: $JOB" --notes "$NOTES"
+          fi
+          URL="${{ github.server_url }}/${{ github.repository }}/releases/download/$TAG/$JOB.mp4"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "Download: $URL" >> "$GITHUB_STEP_SUMMARY"
+      - name: QC report
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          LLM_PRESET: ${{ vars.LLM_PRESET }}
+          LLM_VISION: ${{ vars.LLM_VISION }}
+        run: |
+          O=factory/outbox/$JOB
+          mkdir -p $O
+          python3 factory/pipeline/qc.py --video final.mp4 --build factory/build/$JOB --out $O \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --release-url "${{ steps.rel.outputs.url }}"
+          cp factory/build/$JOB/SHOTLIST.json factory/build/$JOB/SHOTLIST.md factory/build/$JOB/prepare.json $O/
+          cat $O/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-video
+          path: |
+            final.mp4
+            factory/outbox/${{ needs.prepare.outputs.job }}/
+          retention-days: 30
+      - name: Commit the outbox
+        run: |
+          git config user.name "shorts-factory[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add factory/outbox/$JOB
+          git commit -m "factory: $JOB (${{ needs.prepare.outputs.source }}) [skip ci]" || exit 0
+          for i in 1 2 3 4; do git pull --rebase -q origin "${GITHUB_REF_NAME}" && git push -q origin HEAD:"${GITHUB_REF_NAME}" && break; sleep 5; done

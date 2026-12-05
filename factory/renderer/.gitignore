@@ -1,0 +1,7 @@
+node_modules/
+out/
+work/
+__pycache__/
+.env
+node_modules
+public/job/

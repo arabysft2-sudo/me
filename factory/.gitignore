@@ -1,0 +1,6 @@
+build/
+renderer/node_modules
+renderer/out/
+renderer/frames/
+renderer/public/job/
+__pycache__/

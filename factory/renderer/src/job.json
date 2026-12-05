@@ -1,0 +1,2250 @@
+{
+ "version": 1,
+ "id": "wing-test",
+ "title": "الخرم المدور في جناح الطيارة",
+ "duration": 63.11,
+ "frames": 1893,
+ "words": [
+  {
+   "w": "شاف",
+   "s": 0.0,
+   "e": 0.21,
+   "p": ""
+  },
+  {
+   "w": "شرخ",
+   "s": 0.21,
+   "e": 0.6,
+   "p": ""
+  },
+  {
+   "w": "في",
+   "s": 0.6,
+   "e": 0.67,
+   "p": ""
+  },
+  {
+   "w": "جناح",
+   "s": 0.67,
+   "e": 1.09,
+   "p": ""
+  },
+  {
+   "w": "الطيارة",
+   "s": 1.18,
+   "e": 1.59,
+   "p": ""
+  },
+  {
+   "w": "فمسك",
+   "s": 2.01,
+   "e": 2.38,
+   "p": ""
+  },
+  {
+   "w": "الشنيور",
+   "s": 2.38,
+   "e": 2.87,
+   "p": ""
+  },
+  {
+   "w": "وخرم",
+   "s": 2.87,
+   "e": 3.29,
+   "p": ""
+  },
+  {
+   "w": "الجناح",
+   "s": 3.29,
+   "e": 3.77,
+   "p": ""
+  },
+  {
+   "w": "خرم",
+   "s": 3.77,
+   "e": 4.07,
+   "p": ""
+  },
+  {
+   "w": "مدور",
+   "s": 4.07,
+   "e": 4.46,
+   "p": ""
+  },
+  {
+   "w": "الجناح",
+   "s": 5.02,
+   "e": 5.46,
+   "p": ""
+  },
+  {
+   "w": "ده",
+   "s": 5.46,
+   "e": 5.7,
+   "p": ""
+  },
+  {
+   "w": "لازم",
+   "s": 5.7,
+   "e": 6.04,
+   "p": ""
+  },
+  {
+   "w": "يستحمل",
+   "s": 6.04,
+   "e": 6.5,
+   "p": ""
+  },
+  {
+   "w": "40,000",
+   "s": 6.5,
+   "e": 7.4,
+   "p": ""
+  },
+  {
+   "w": "رطل",
+   "s": 7.4,
+   "e": 7.65,
+   "p": ""
+  },
+  {
+   "w": "ضغط",
+   "s": 7.65,
+   "e": 7.85,
+   "p": ""
+  },
+  {
+   "w": "هوا",
+   "s": 7.85,
+   "e": 8.21,
+   "p": ""
+  },
+  {
+   "w": "قبل",
+   "s": 8.21,
+   "e": 8.46,
+   "p": ""
+  },
+  {
+   "w": "الإقلاع",
+   "s": 8.46,
+   "e": 8.95,
+   "p": ""
+  },
+  {
+   "w": "وإلا",
+   "s": 9.32,
+   "e": 9.69,
+   "p": ""
+  },
+  {
+   "w": "الشركة",
+   "s": 9.69,
+   "e": 9.96,
+   "p": ""
+  },
+  {
+   "w": "كلها",
+   "s": 9.96,
+   "e": 10.37,
+   "p": ""
+  },
+  {
+   "w": "هتخسر",
+   "s": 10.37,
+   "e": 10.7,
+   "p": ""
+  },
+  {
+   "w": "رخصتها",
+   "s": 10.7,
+   "e": 11.17,
+   "p": ""
+  },
+  {
+   "w": "رئيس",
+   "s": 11.76,
+   "e": 11.99,
+   "p": ""
+  },
+  {
+   "w": "المهندسين",
+   "s": 11.99,
+   "e": 12.52,
+   "p": ""
+  },
+  {
+   "w": "ضحك",
+   "s": 12.52,
+   "e": 12.73,
+   "p": ""
+  },
+  {
+   "w": "بسخرية",
+   "s": 12.73,
+   "e": 13.08,
+   "p": ""
+  },
+  {
+   "w": "وقال",
+   "s": 13.08,
+   "e": 13.43,
+   "p": ""
+  },
+  {
+   "w": "له",
+   "s": 13.43,
+   "e": 13.53,
+   "p": ""
+  },
+  {
+   "w": "أنت",
+   "s": 13.92,
+   "e": 14.22,
+   "p": ""
+  },
+  {
+   "w": "عايز",
+   "s": 14.22,
+   "e": 14.55,
+   "p": ""
+  },
+  {
+   "w": "تكسر",
+   "s": 14.55,
+   "e": 14.78,
+   "p": ""
+  },
+  {
+   "w": "طيارة",
+   "s": 14.78,
+   "e": 15.21,
+   "p": ""
+  },
+  {
+   "w": "1,000,000",
+   "s": 15.21,
+   "e": 15.79,
+   "p": ""
+  },
+  {
+   "w": "دولار",
+   "s": 15.79,
+   "e": 16.2,
+   "p": ""
+  },
+  {
+   "w": "نصين",
+   "s": 16.2,
+   "e": 16.56,
+   "p": ""
+  },
+  {
+   "w": "الميكانيكي",
+   "s": 17.13,
+   "e": 17.63,
+   "p": ""
+  },
+  {
+   "w": "الهادي",
+   "s": 17.63,
+   "e": 17.93,
+   "p": ""
+  },
+  {
+   "w": "ما",
+   "s": 18.03,
+   "e": 18.25,
+   "p": ""
+  },
+  {
+   "w": "ردش",
+   "s": 18.25,
+   "e": 18.49,
+   "p": ""
+  },
+  {
+   "w": "بكلمة",
+   "s": 18.49,
+   "e": 18.87,
+   "p": ""
+  },
+  {
+   "w": "وشه",
+   "s": 19.19,
+   "e": 19.38,
+   "p": ""
+  },
+  {
+   "w": "بارد",
+   "s": 19.38,
+   "e": 19.73,
+   "p": ""
+  },
+  {
+   "w": "وكمل",
+   "s": 19.73,
+   "e": 20.11,
+   "p": ""
+  },
+  {
+   "w": "شغله",
+   "s": 20.11,
+   "e": 20.4,
+   "p": ""
+  },
+  {
+   "w": "كل",
+   "s": 21.08,
+   "e": 21.25,
+   "p": ""
+  },
+  {
+   "w": "اللي",
+   "s": 21.25,
+   "e": 21.37,
+   "p": ""
+  },
+  {
+   "w": "عمله",
+   "s": 21.37,
+   "e": 21.71,
+   "p": ""
+  },
+  {
+   "w": "إنه",
+   "s": 21.71,
+   "e": 21.88,
+   "p": ""
+  },
+  {
+   "w": "خرم",
+   "s": 21.88,
+   "e": 22.09,
+   "p": ""
+  },
+  {
+   "w": "خرمين",
+   "s": 22.18,
+   "e": 22.61,
+   "p": ""
+  },
+  {
+   "w": "كمان",
+   "s": 22.61,
+   "e": 22.92,
+   "p": ""
+  },
+  {
+   "w": "والعمال",
+   "s": 23.36,
+   "e": 23.69,
+   "p": ""
+  },
+  {
+   "w": "كلهم",
+   "s": 23.69,
+   "e": 23.98,
+   "p": ""
+  },
+  {
+   "w": "ماتوا",
+   "s": 23.98,
+   "e": 24.16,
+   "p": ""
+  },
+  {
+   "w": "من",
+   "s": 24.16,
+   "e": 24.38,
+   "p": ""
+  },
+  {
+   "w": "الضحك",
+   "s": 24.38,
+   "e": 24.64,
+   "p": ""
+  },
+  {
+   "w": "رئيس",
+   "s": 25.26,
+   "e": 25.57,
+   "p": ""
+  },
+  {
+   "w": "المهندسين",
+   "s": 25.57,
+   "e": 26.11,
+   "p": ""
+  },
+  {
+   "w": "زقه",
+   "s": 26.11,
+   "e": 26.31,
+   "p": ""
+  },
+  {
+   "w": "على",
+   "s": 26.31,
+   "e": 26.42,
+   "p": ""
+  },
+  {
+   "w": "جنب",
+   "s": 26.42,
+   "e": 26.65,
+   "p": ""
+  },
+  {
+   "w": "ولحم",
+   "s": 26.93,
+   "e": 27.23,
+   "p": ""
+  },
+  {
+   "w": "جناح",
+   "s": 27.23,
+   "e": 27.54,
+   "p": ""
+  },
+  {
+   "w": "تاني",
+   "s": 27.54,
+   "e": 27.96,
+   "p": ""
+  },
+  {
+   "w": "لحد",
+   "s": 27.96,
+   "e": 28.2,
+   "p": ""
+  },
+  {
+   "w": "ما",
+   "s": 28.2,
+   "e": 28.32,
+   "p": ""
+  },
+  {
+   "w": "بقى",
+   "s": 28.32,
+   "e": 28.5,
+   "p": ""
+  },
+  {
+   "w": "ناعم",
+   "s": 28.5,
+   "e": 28.85,
+   "p": ""
+  },
+  {
+   "w": "زي",
+   "s": 28.85,
+   "e": 29.09,
+   "p": ""
+  },
+  {
+   "w": "المراية",
+   "s": 29.09,
+   "e": 29.52,
+   "p": ""
+  },
+  {
+   "w": "وبص",
+   "s": 30.02,
+   "e": 30.3,
+   "p": ""
+  },
+  {
+   "w": "للعمال",
+   "s": 30.3,
+   "e": 30.9,
+   "p": ""
+  },
+  {
+   "w": "بابتسامة",
+   "s": 31.0,
+   "e": 31.46,
+   "p": ""
+  },
+  {
+   "w": "ثقة",
+   "s": 31.46,
+   "e": 31.58,
+   "p": ""
+  },
+  {
+   "w": "بعدها",
+   "s": 32.19,
+   "e": 32.58,
+   "p": ""
+  },
+  {
+   "w": "نفق",
+   "s": 32.58,
+   "e": 32.75,
+   "p": ""
+  },
+  {
+   "w": "الرياح",
+   "s": 32.75,
+   "e": 33.12,
+   "p": ""
+  },
+  {
+   "w": "اشتغل",
+   "s": 33.12,
+   "e": 33.4,
+   "p": ""
+  },
+  {
+   "w": "بأقصى",
+   "s": 33.4,
+   "e": 33.86,
+   "p": ""
+  },
+  {
+   "w": "سرعة",
+   "s": 33.86,
+   "e": 34.09,
+   "p": ""
+  },
+  {
+   "w": "الجناحين",
+   "s": 34.51,
+   "e": 34.95,
+   "p": ""
+  },
+  {
+   "w": "اتنوا",
+   "s": 35.09,
+   "e": 35.36,
+   "p": ""
+  },
+  {
+   "w": "لفوق",
+   "s": 35.36,
+   "e": 35.58,
+   "p": ""
+  },
+  {
+   "w": "جامد",
+   "s": 35.58,
+   "e": 35.82,
+   "p": ""
+  },
+  {
+   "w": "والرئيس",
+   "s": 36.19,
+   "e": 36.63,
+   "p": ""
+  },
+  {
+   "w": "مربع",
+   "s": 36.63,
+   "e": 36.95,
+   "p": ""
+  },
+  {
+   "w": "إيده",
+   "s": 36.95,
+   "e": 37.18,
+   "p": ""
+  },
+  {
+   "w": "ومستني",
+   "s": 37.42,
+   "e": 37.95,
+   "p": ""
+  },
+  {
+   "w": "الجناح",
+   "s": 37.95,
+   "e": 38.29,
+   "p": ""
+  },
+  {
+   "w": "المخروم",
+   "s": 38.29,
+   "e": 38.74,
+   "p": ""
+  },
+  {
+   "w": "يطق",
+   "s": 38.74,
+   "e": 38.97,
+   "p": ""
+  },
+  {
+   "w": "وينفجر",
+   "s": 39.12,
+   "e": 40.02,
+   "p": ""
+  },
+  {
+   "w": "فجأة",
+   "s": 40.71,
+   "e": 41.03,
+   "p": ""
+  },
+  {
+   "w": "الجناح",
+   "s": 41.53,
+   "e": 42.01,
+   "p": ""
+  },
+  {
+   "w": "الملحوم",
+   "s": 42.01,
+   "e": 42.49,
+   "p": ""
+  },
+  {
+   "w": "بتاعه",
+   "s": 42.49,
+   "e": 42.9,
+   "p": ""
+  },
+  {
+   "w": "هو",
+   "s": 43.27,
+   "e": 43.54,
+   "p": ""
+  },
+  {
+   "w": "اللي",
+   "s": 43.54,
+   "e": 43.79,
+   "p": ""
+  },
+  {
+   "w": "اتكسر",
+   "s": 43.9,
+   "e": 44.26,
+   "p": ""
+  },
+  {
+   "w": "نصين",
+   "s": 44.26,
+   "e": 44.57,
+   "p": ""
+  },
+  {
+   "w": "وش",
+   "s": 45.26,
+   "e": 45.49,
+   "p": ""
+  },
+  {
+   "w": "الرئيس",
+   "s": 45.49,
+   "e": 45.9,
+   "p": ""
+  },
+  {
+   "w": "احمر",
+   "s": 45.9,
+   "e": 46.24,
+   "p": ""
+  },
+  {
+   "w": "وطلع",
+   "s": 46.24,
+   "e": 46.52,
+   "p": ""
+  },
+  {
+   "w": "منه",
+   "s": 46.52,
+   "e": 46.79,
+   "p": ""
+  },
+  {
+   "w": "بخار",
+   "s": 46.79,
+   "e": 47.22,
+   "p": ""
+  },
+  {
+   "w": "من",
+   "s": 47.22,
+   "e": 47.36,
+   "p": ""
+  },
+  {
+   "w": "الصدمة",
+   "s": 47.36,
+   "e": 47.85,
+   "p": ""
+  },
+  {
+   "w": "الفكرة",
+   "s": 48.49,
+   "e": 48.93,
+   "p": ""
+  },
+  {
+   "w": "إن",
+   "s": 49.14,
+   "e": 49.27,
+   "p": ""
+  },
+  {
+   "w": "الشرخ",
+   "s": 49.27,
+   "e": 49.62,
+   "p": ""
+  },
+  {
+   "w": "الحاد",
+   "s": 49.62,
+   "e": 49.85,
+   "p": ""
+  },
+  {
+   "w": "عامل",
+   "s": 49.85,
+   "e": 50.2,
+   "p": ""
+  },
+  {
+   "w": "بالضبط",
+   "s": 50.2,
+   "e": 50.53,
+   "p": ""
+  },
+  {
+   "w": "زي",
+   "s": 50.64,
+   "e": 50.73,
+   "p": ""
+  },
+  {
+   "w": "القطع",
+   "s": 50.73,
+   "e": 51.2,
+   "p": ""
+  },
+  {
+   "w": "الصغير",
+   "s": 51.2,
+   "e": 51.55,
+   "p": ""
+  },
+  {
+   "w": "اللي",
+   "s": 51.55,
+   "e": 51.95,
+   "p": ""
+  },
+  {
+   "w": "في",
+   "s": 51.95,
+   "e": 52.06,
+   "p": ""
+  },
+  {
+   "w": "كيس",
+   "s": 52.06,
+   "e": 52.3,
+   "p": ""
+  },
+  {
+   "w": "الشيبسي",
+   "s": 52.3,
+   "e": 52.71,
+   "p": ""
+  },
+  {
+   "w": "شدة",
+   "s": 53.07,
+   "e": 53.37,
+   "p": ""
+  },
+  {
+   "w": "واحدة",
+   "s": 53.37,
+   "e": 53.66,
+   "p": ""
+  },
+  {
+   "w": "تشقه",
+   "s": 53.9,
+   "e": 54.29,
+   "p": ""
+  },
+  {
+   "w": "للآخر",
+   "s": 54.29,
+   "e": 54.67,
+   "p": ""
+  },
+  {
+   "w": "لكن",
+   "s": 55.44,
+   "e": 55.69,
+   "p": ""
+  },
+  {
+   "w": "الخرم",
+   "s": 55.69,
+   "e": 56.02,
+   "p": ""
+  },
+  {
+   "w": "المدور",
+   "s": 56.02,
+   "e": 56.37,
+   "p": ""
+  },
+  {
+   "w": "بيموت",
+   "s": 56.69,
+   "e": 57.22,
+   "p": ""
+  },
+  {
+   "w": "الطرف",
+   "s": 57.31,
+   "e": 57.67,
+   "p": ""
+  },
+  {
+   "w": "الحاد",
+   "s": 57.67,
+   "e": 58.08,
+   "p": ""
+  },
+  {
+   "w": "ويوزع",
+   "s": 58.08,
+   "e": 58.54,
+   "p": ""
+  },
+  {
+   "w": "الضغط",
+   "s": 58.54,
+   "e": 58.96,
+   "p": ""
+  },
+  {
+   "w": "بالتساوي",
+   "s": 59.06,
+   "e": 59.44,
+   "p": ""
+  },
+  {
+   "w": "عشان",
+   "s": 59.89,
+   "e": 60.19,
+   "p": ""
+  },
+  {
+   "w": "يثبت",
+   "s": 60.19,
+   "e": 60.36,
+   "p": ""
+  },
+  {
+   "w": "إن",
+   "s": 60.36,
+   "e": 60.52,
+   "p": ""
+  },
+  {
+   "w": "الراجل",
+   "s": 60.52,
+   "e": 60.8,
+   "p": ""
+  },
+  {
+   "w": "اللي",
+   "s": 60.8,
+   "e": 61.02,
+   "p": ""
+  },
+  {
+   "w": "سخروا",
+   "s": 61.02,
+   "e": 61.29,
+   "p": ""
+  },
+  {
+   "w": "منه",
+   "s": 61.29,
+   "e": 61.53,
+   "p": ""
+  },
+  {
+   "w": "كان",
+   "s": 61.84,
+   "e": 62.05,
+   "p": ""
+  },
+  {
+   "w": "صح",
+   "s": 62.05,
+   "e": 62.37,
+   "p": ""
+  },
+  {
+   "w": "ساعة",
+   "s": 62.37,
+   "e": 62.79,
+   "p": ""
+  },
+  {
+   "w": "ما",
+   "s": 62.79,
+   "e": 62.91,
+   "p": ""
+  }
+ ],
+ "cast": [
+  {
+   "id": "mech",
+   "body": "#2f6fd8",
+   "hat": "cap",
+   "hat_color": "#ff8a1a",
+   "hair": "#3a2a1e",
+   "mustache": false,
+   "glasses": false,
+   "belly": 0.0,
+   "height": 1.55,
+   "blush": false
+  },
+  {
+   "id": "chief",
+   "body": "#283a6a",
+   "hat": "helmet",
+   "hat_color": "#f4f4f0",
+   "hair": "#3a2a1e",
+   "mustache": true,
+   "glasses": true,
+   "belly": 0.6,
+   "height": 1.62,
+   "blush": false
+  },
+  {
+   "id": "wa",
+   "body": "#ffb020",
+   "hat": "beanie",
+   "hat_color": "#e8403a",
+   "hair": "#3a2a1e",
+   "mustache": false,
+   "glasses": false,
+   "belly": 0.0,
+   "height": 1.5,
+   "blush": false
+  },
+  {
+   "id": "wb",
+   "body": "#3fb34f",
+   "hat": "cap",
+   "hat_color": "#1f4fb8",
+   "hair": "#3a2a1e",
+   "mustache": true,
+   "glasses": false,
+   "belly": 0.0,
+   "height": 1.58,
+   "blush": false
+  },
+  {
+   "id": "wc",
+   "body": "#ff7a1a",
+   "hat": "flatcap",
+   "hat_color": "#7a5a3a",
+   "hair": "#3a2a1e",
+   "mustache": false,
+   "glasses": false,
+   "belly": 0.0,
+   "height": 1.45,
+   "blush": true
+  }
+ ],
+ "shots": [
+  {
+   "start": 0.0,
+   "end": 0.67,
+   "camera": "dolly_push_in",
+   "set": "hangar",
+   "time": "day",
+   "characters": [
+    {
+     "id": "mech",
+     "slot": "left",
+     "expression": "determined",
+     "pose": "down",
+     "facing": "right",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    }
+   ],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "right",
+     "action": "none"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [],
+   "transition": "cut",
+   "focus": "char:mech",
+   "text": "شاف شرخ في"
+  },
+  {
+   "start": 0.67,
+   "end": 2.01,
+   "camera": "macro_insert",
+   "set": "hangar",
+   "time": "day",
+   "characters": [],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "center",
+     "action": "none"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "crack"
+   ],
+   "sfx": [
+    {
+     "tag": "whoosh",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "prop:0",
+   "text": "جناح الطيارة"
+  },
+  {
+   "start": 2.01,
+   "end": 2.87,
+   "camera": "low_tilt_up",
+   "set": "hangar",
+   "time": "day",
+   "characters": [
+    {
+     "id": "mech",
+     "slot": "center",
+     "expression": "determined",
+     "pose": "raise",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    }
+   ],
+   "props": [
+    {
+     "type": "drill",
+     "slot": "held",
+     "scale": 1.2,
+     "action": "none"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [
+    {
+     "tag": "click",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "char:mech",
+   "text": "فمسك الشنيور"
+  },
+  {
+   "start": 2.87,
+   "end": 3.77,
+   "camera": "macro_insert",
+   "set": "hangar",
+   "time": "day",
+   "characters": [],
+   "props": [
+    {
+     "type": "drill",
+     "slot": "center",
+     "scale": 1.5,
+     "action": "shake"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "sparks"
+   ],
+   "sfx": [
+    {
+     "tag": "drill",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "prop:0",
+   "text": "وخرم الجناح"
+  },
+  {
+   "start": 3.77,
+   "end": 5.02,
+   "camera": "macro_insert",
+   "set": "hangar",
+   "time": "day",
+   "characters": [],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "center",
+     "action": "none"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "sparkle"
+   ],
+   "sfx": [],
+   "transition": "cut",
+   "focus": "prop:0",
+   "text": "خرم مدور"
+  },
+  {
+   "start": 5.02,
+   "end": 6.5,
+   "camera": "wide_establish",
+   "set": "hangar",
+   "time": "day",
+   "characters": [
+    {
+     "id": "mech",
+     "slot": "left",
+     "expression": "neutral",
+     "pose": "hammer",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    }
+   ],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "center",
+     "action": "none"
+    }
+   ],
+   "sign": {
+    "text": "SKYLINE AIRWAYS",
+    "kind": "banner",
+    "slot": "back"
+   },
+   "number": null,
+   "fx": [],
+   "sfx": [
+    {
+     "tag": "ambience_outdoors",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "set",
+   "text": "الجناح ده لازم يستحمل"
+  },
+  {
+   "start": 6.5,
+   "end": 8.21,
+   "camera": "macro_insert",
+   "set": "hangar",
+   "time": "day",
+   "characters": [],
+   "props": [
+    {
+     "type": "gauge",
+     "slot": "center",
+     "label": "AIR PRESSURE",
+     "action": "none"
+    }
+   ],
+   "sign": null,
+   "number": "40,000 LB",
+   "fx": [],
+   "sfx": [
+    {
+     "tag": "ticks",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "prop:0",
+   "text": "40 ألف رطل ضغط هوا"
+  },
+  {
+   "start": 8.21,
+   "end": 9.32,
+   "camera": "low_tilt_up",
+   "set": "hangar",
+   "time": "day",
+   "characters": [],
+   "props": [],
+   "sign": {
+    "text": "TAKEOFF →",
+    "kind": "board",
+    "slot": "left"
+   },
+   "number": null,
+   "fx": [],
+   "sfx": [],
+   "transition": "cut",
+   "focus": "sign",
+   "text": "قبل الإقلاع"
+  },
+  {
+   "start": 9.32,
+   "end": 10.37,
+   "camera": "dolly_push_in",
+   "set": "hangar",
+   "time": "day",
+   "characters": [],
+   "props": [],
+   "sign": {
+    "text": "SKYLINE AIRWAYS",
+    "kind": "banner",
+    "slot": "back"
+   },
+   "number": null,
+   "fx": [],
+   "sfx": [],
+   "transition": "cut",
+   "focus": "sign",
+   "text": "وإلا الشركة كلها"
+  },
+  {
+   "start": 10.37,
+   "end": 11.76,
+   "camera": "macro_insert",
+   "set": "hangar",
+   "time": "day",
+   "characters": [],
+   "props": [
+    {
+     "type": "paper",
+     "slot": "center",
+     "label": "AIRLINE\nLICENSE\nREVOKED",
+     "color": "#fff3c0",
+     "action": "none"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [
+    {
+     "tag": "thud",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "prop:0",
+   "text": "هتخسر رخصتها"
+  },
+  {
+   "start": 11.76,
+   "end": 13.92,
+   "camera": "low_tilt_up",
+   "set": "hangar",
+   "time": "day",
+   "characters": [
+    {
+     "id": "chief",
+     "slot": "center",
+     "expression": "laugh",
+     "pose": "belly",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": true,
+     "sweat": false
+    }
+   ],
+   "props": [],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [
+    {
+     "tag": "laugh",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "char:chief",
+   "text": "رئيس المهندسين ضحك بسخرية وقال له"
+  },
+  {
+   "start": 13.92,
+   "end": 15.21,
+   "camera": "ots",
+   "set": "hangar",
+   "time": "day",
+   "characters": [
+    {
+     "id": "chief",
+     "slot": "right",
+     "expression": "angry",
+     "pose": "point",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": true,
+     "sweat": false
+    },
+    {
+     "id": "mech",
+     "slot": "left",
+     "expression": "neutral",
+     "pose": "down",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    }
+   ],
+   "props": [],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [],
+   "transition": "cut",
+   "focus": "char:chief",
+   "text": "أنت عايز تكسر طيارة"
+  },
+  {
+   "start": 15.21,
+   "end": 17.13,
+   "camera": "macro_insert",
+   "set": "hangar",
+   "time": "day",
+   "characters": [],
+   "props": [
+    {
+     "type": "paper",
+     "slot": "center",
+     "label": "$1,000,000",
+     "color": "#ffe8a8",
+     "action": "break"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [
+    {
+     "tag": "rip",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "prop:0",
+   "text": "بمليون دولار نصين"
+  },
+  {
+   "start": 17.13,
+   "end": 19.19,
+   "camera": "dolly_push_in",
+   "set": "hangar",
+   "time": "day",
+   "characters": [
+    {
+     "id": "mech",
+     "slot": "left",
+     "expression": "neutral",
+     "pose": "hammer",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    },
+    {
+     "id": "chief",
+     "slot": "back_right",
+     "expression": "laugh",
+     "pose": "belly",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    }
+   ],
+   "props": [],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [],
+   "transition": "cut",
+   "focus": "char:mech",
+   "text": "الميكانيكي الهادي ما ردش بكلمة"
+  },
+  {
+   "start": 19.19,
+   "end": 21.08,
+   "camera": "ecu_face",
+   "set": "hangar",
+   "time": "day",
+   "characters": [
+    {
+     "id": "mech",
+     "slot": "center",
+     "expression": "sleepy",
+     "pose": "down",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    }
+   ],
+   "props": [],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [],
+   "transition": "cut",
+   "focus": "char:mech",
+   "text": "وشه بارد وكمل شغله"
+  },
+  {
+   "start": 21.08,
+   "end": 23.36,
+   "camera": "macro_insert",
+   "set": "hangar",
+   "time": "day",
+   "characters": [],
+   "props": [
+    {
+     "type": "drill",
+     "slot": "center",
+     "scale": 1.5,
+     "action": "shake"
+    }
+   ],
+   "sign": {
+    "text": "3 خروم",
+    "kind": "tag",
+    "slot": "front"
+   },
+   "number": null,
+   "fx": [
+    "sparks"
+   ],
+   "sfx": [
+    {
+     "tag": "drill",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "prop:0",
+   "text": "كل اللي عمله إنه خرم خرمين كمان"
+  },
+  {
+   "start": 23.36,
+   "end": 25.26,
+   "camera": "wide_establish",
+   "set": "hangar",
+   "time": "day",
+   "characters": [
+    {
+     "id": "wa",
+     "slot": "left",
+     "expression": "laugh",
+     "pose": "belly",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    },
+    {
+     "id": "wb",
+     "slot": "center",
+     "expression": "laugh",
+     "pose": "flail",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    },
+    {
+     "id": "wc",
+     "slot": "right",
+     "expression": "laugh",
+     "pose": "belly",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    },
+    {
+     "id": "mech",
+     "slot": "back",
+     "expression": "neutral",
+     "pose": "hammer",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    }
+   ],
+   "props": [],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [
+    {
+     "tag": "crowd_laugh",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "char:wb",
+   "text": "والعمال كلهم ماتوا من الضحك"
+  },
+  {
+   "start": 25.26,
+   "end": 26.93,
+   "camera": "medium",
+   "set": "hangar",
+   "time": "day",
+   "characters": [
+    {
+     "id": "chief",
+     "slot": "center",
+     "expression": "smug",
+     "pose": "throw",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    },
+    {
+     "id": "mech",
+     "slot": "right",
+     "expression": "shock",
+     "pose": "flail",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    }
+   ],
+   "props": [],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [
+    {
+     "tag": "whoosh",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "char:chief",
+   "text": "رئيس المهندسين زقه على جنب"
+  },
+  {
+   "start": 26.93,
+   "end": 27.96,
+   "camera": "macro_insert",
+   "set": "hangar",
+   "time": "day",
+   "characters": [],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "center",
+     "color": "#c8ccd4",
+     "action": "none"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "sparks",
+    "smoke"
+   ],
+   "sfx": [
+    {
+     "tag": "sizzle",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "prop:0",
+   "text": "ولحم جناح تاني"
+  },
+  {
+   "start": 27.96,
+   "end": 30.02,
+   "camera": "orbit_reveal",
+   "set": "hangar",
+   "time": "day",
+   "characters": [],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "center",
+     "color": "#eef4ff",
+     "action": "none"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "sparkle"
+   ],
+   "sfx": [
+    {
+     "tag": "ding",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "prop:0",
+   "text": "لحد ما بقى ناعم زي المراية"
+  },
+  {
+   "start": 30.02,
+   "end": 32.19,
+   "camera": "ecu_face",
+   "set": "hangar",
+   "time": "day",
+   "characters": [
+    {
+     "id": "chief",
+     "slot": "center",
+     "expression": "smug",
+     "pose": "down",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    }
+   ],
+   "props": [],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [],
+   "transition": "cut",
+   "focus": "char:chief",
+   "text": "وبص للعمال بابتسامة ثقة"
+  },
+  {
+   "start": 32.19,
+   "end": 33.12,
+   "camera": "wide_establish",
+   "set": "lab",
+   "time": "day",
+   "characters": [
+    {
+     "id": "chief",
+     "slot": "left",
+     "expression": "smug",
+     "pose": "cross",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    },
+    {
+     "id": "mech",
+     "slot": "right",
+     "expression": "neutral",
+     "pose": "down",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    }
+   ],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "back",
+     "label": "DRILLED",
+     "scale": 0.8,
+     "action": "none"
+    },
+    {
+     "type": "wheel",
+     "slot": "back_right",
+     "scale": 2.0,
+     "action": "spin"
+    }
+   ],
+   "sign": {
+    "text": "WIND TUNNEL",
+    "kind": "banner",
+    "slot": "back"
+   },
+   "number": null,
+   "fx": [],
+   "sfx": [
+    {
+     "tag": "engine",
+     "at": 0.0
+    }
+   ],
+   "transition": "dissolve",
+   "focus": "set",
+   "text": "بعدها نفق الرياح"
+  },
+  {
+   "start": 33.12,
+   "end": 34.51,
+   "camera": "macro_insert",
+   "set": "lab",
+   "time": "day",
+   "characters": [],
+   "props": [
+    {
+     "type": "screen",
+     "slot": "center",
+     "label": "WIND\nMAX",
+     "action": "none"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "rain"
+   ],
+   "sfx": [
+    {
+     "tag": "wind",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "prop:0",
+   "text": "اشتغل بأقصى سرعة"
+  },
+  {
+   "start": 34.51,
+   "end": 36.19,
+   "camera": "crane_up",
+   "set": "lab",
+   "time": "day",
+   "characters": [],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "center",
+     "action": "shake"
+    },
+    {
+     "type": "wing",
+     "slot": "back",
+     "color": "#c8ccd4",
+     "action": "shake"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "speedlines",
+    "dust"
+   ],
+   "sfx": [
+    {
+     "tag": "wind",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "prop:0",
+   "text": "الجناحين اتنوا لفوق جامد"
+  },
+  {
+   "start": 36.19,
+   "end": 37.42,
+   "camera": "medium",
+   "set": "lab",
+   "time": "day",
+   "characters": [
+    {
+     "id": "chief",
+     "slot": "center",
+     "expression": "smug",
+     "pose": "cross",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    }
+   ],
+   "props": [],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "dust"
+   ],
+   "sfx": [
+    {
+     "tag": "wind",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "char:chief",
+   "text": "والرئيس مربع إيده"
+  },
+  {
+   "start": 37.42,
+   "end": 38.74,
+   "camera": "dolly_push_in",
+   "set": "lab",
+   "time": "day",
+   "characters": [],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "center",
+     "label": "DRILLED",
+     "action": "shake"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [
+    {
+     "tag": "creak",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "prop:0",
+   "text": "ومستني الجناح المخروم"
+  },
+  {
+   "start": 38.74,
+   "end": 40.71,
+   "camera": "ecu_face",
+   "set": "lab",
+   "time": "day",
+   "characters": [
+    {
+     "id": "chief",
+     "slot": "center",
+     "expression": "smirk",
+     "pose": "down",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    }
+   ],
+   "props": [],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [
+    {
+     "tag": "creak",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "char:chief",
+   "text": "يطق وينفجر"
+  },
+  {
+   "start": 40.71,
+   "end": 43.27,
+   "camera": "dolly_push_in",
+   "set": "lab",
+   "time": "day",
+   "characters": [],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "center",
+     "label": "WELDED",
+     "color": "#c8ccd4",
+     "action": "shake"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "crack"
+   ],
+   "sfx": [
+    {
+     "tag": "ticks",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "prop:0",
+   "text": "فجأة الجناح الملحوم بتاعه"
+  },
+  {
+   "start": 43.27,
+   "end": 45.26,
+   "camera": "wide_establish",
+   "set": "lab",
+   "time": "day",
+   "characters": [
+    {
+     "id": "chief",
+     "slot": "left",
+     "expression": "shock",
+     "pose": "flail",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    }
+   ],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "center",
+     "label": "WELDED",
+     "color": "#c8ccd4",
+     "action": "break"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "flash",
+    "smoke",
+    "shake"
+   ],
+   "sfx": [
+    {
+     "tag": "snap",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "prop:0",
+   "text": "هو اللي اتكسر نصين"
+  },
+  {
+   "start": 45.26,
+   "end": 46.24,
+   "camera": "ecu_face",
+   "set": "lab",
+   "time": "day",
+   "characters": [
+    {
+     "id": "chief",
+     "slot": "center",
+     "expression": "angry",
+     "pose": "down",
+     "facing": "camera",
+     "flush": true,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    }
+   ],
+   "props": [],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [
+    {
+     "tag": "riser",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "char:chief",
+   "text": "وش الرئيس احمر"
+  },
+  {
+   "start": 46.24,
+   "end": 48.49,
+   "camera": "ecu_face",
+   "set": "lab",
+   "time": "day",
+   "characters": [
+    {
+     "id": "chief",
+     "slot": "center",
+     "expression": "angry",
+     "pose": "down",
+     "facing": "camera",
+     "flush": true,
+     "steam": true,
+     "talk": false,
+     "sweat": false
+    }
+   ],
+   "props": [],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [
+    {
+     "tag": "steam",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "char:chief",
+   "text": "وطلع منه بخار من الصدمة"
+  },
+  {
+   "start": 48.49,
+   "end": 50.73,
+   "camera": "macro_insert",
+   "set": "lab",
+   "time": "day",
+   "characters": [],
+   "props": [],
+   "sign": {
+    "text": "حاد = يتكسر",
+    "kind": "board",
+    "slot": "back"
+   },
+   "number": null,
+   "fx": [],
+   "sfx": [],
+   "transition": "dissolve",
+   "focus": "sign",
+   "text": "الفكرة إن الشرخ الحاد عامل بالضبط زي"
+  },
+  {
+   "start": 50.73,
+   "end": 52.06,
+   "camera": "macro_insert",
+   "set": "lab",
+   "time": "day",
+   "characters": [],
+   "props": [
+    {
+     "type": "bag",
+     "slot": "center",
+     "label": "CHIPS",
+     "scale": 1.6,
+     "action": "none"
+    }
+   ],
+   "sign": {
+    "text": "اقطع هنا",
+    "kind": "tag",
+    "slot": "front"
+   },
+   "number": null,
+   "fx": [],
+   "sfx": [],
+   "transition": "cut",
+   "focus": "prop:0",
+   "text": "القطع الصغير اللي في"
+  },
+  {
+   "start": 52.06,
+   "end": 53.9,
+   "camera": "medium",
+   "set": "lab",
+   "time": "day",
+   "characters": [
+    {
+     "id": "wa",
+     "slot": "center",
+     "expression": "determined",
+     "pose": "raise",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    }
+   ],
+   "props": [
+    {
+     "type": "bag",
+     "slot": "held",
+     "label": "CHIPS",
+     "action": "none"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [
+    {
+     "tag": "crunch",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "char:wa",
+   "text": "كيس الشيبسي شدة واحدة"
+  },
+  {
+   "start": 53.9,
+   "end": 55.44,
+   "camera": "macro_insert",
+   "set": "lab",
+   "time": "day",
+   "characters": [],
+   "props": [
+    {
+     "type": "bag",
+     "slot": "center",
+     "label": "CHIPS",
+     "scale": 1.6,
+     "action": "break"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "confetti"
+   ],
+   "sfx": [
+    {
+     "tag": "rip",
+     "at": 0.0
+    }
+   ],
+   "transition": "cut",
+   "focus": "prop:0",
+   "text": "تشقه للآخر"
+  },
+  {
+   "start": 55.44,
+   "end": 58.08,
+   "camera": "dolly_push_in",
+   "set": "hangar",
+   "time": "day",
+   "characters": [],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "center",
+     "action": "none"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [
+    "sparkle"
+   ],
+   "sfx": [],
+   "transition": "cut",
+   "focus": "prop:0",
+   "text": "لكن الخرم المدور بيموت الطرف الحاد"
+  },
+  {
+   "start": 58.08,
+   "end": 59.89,
+   "camera": "crane_up",
+   "set": "lab",
+   "time": "day",
+   "characters": [],
+   "props": [],
+   "sign": {
+    "text": "خرم مدور = أمان",
+    "kind": "board",
+    "slot": "back"
+   },
+   "number": null,
+   "fx": [],
+   "sfx": [],
+   "transition": "cut",
+   "focus": "sign",
+   "text": "ويوزع الضغط بالتساوي"
+  },
+  {
+   "start": 59.89,
+   "end": 63.11,
+   "camera": "dolly_pull_out",
+   "set": "hangar",
+   "time": "day",
+   "characters": [
+    {
+     "id": "mech",
+     "slot": "left",
+     "expression": "smug",
+     "pose": "down",
+     "facing": "right",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    },
+    {
+     "id": "wa",
+     "slot": "back_left",
+     "expression": "shock",
+     "pose": "down",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    },
+    {
+     "id": "wc",
+     "slot": "back_right",
+     "expression": "shock",
+     "pose": "down",
+     "facing": "camera",
+     "flush": false,
+     "steam": false,
+     "talk": false,
+     "sweat": false
+    }
+   ],
+   "props": [
+    {
+     "type": "wing",
+     "slot": "right",
+     "action": "none"
+    }
+   ],
+   "sign": null,
+   "number": null,
+   "fx": [],
+   "sfx": [],
+   "transition": "cut",
+   "focus": "char:mech",
+   "text": "عشان يثبت إن الراجل اللي سخروا منه كان صح ساعة ما"
+  }
+ ]
+}
