@@ -1,0 +1,78 @@
+{
+ "probe": {
+  "frames": 1893,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "duration": 63.1,
+  "audio_streams": 1
+ },
+ "checks": [
+  [
+   "frame count",
+   "PASS",
+   "1893 frames, expected floor(63.11 x 30) = 1893"
+  ],
+  [
+   "duration",
+   "PASS",
+   "63.100 s (voice 63.110 s)"
+  ],
+  [
+   "format",
+   "PASS",
+   "1080x1920 @ 30.0 fps"
+  ],
+  [
+   "audio present",
+   "PASS",
+   "1 audio stream(s) (voice + light SFX, no music)"
+  ],
+  [
+   "captions inside frame",
+   "PASS",
+   "widest caption ≈589 px of 1000 available: «الميكانيكي»"
+  ],
+  [
+   "pacing 33-38 shots/min",
+   "PASS",
+   "38 shots, 36.1/min"
+  ],
+  [
+   "most shots under 2 s (60%+)",
+   "PASS",
+   "73.7% under 2 s, mean 1.66 s"
+  ],
+  [
+   "nothing over 6 s",
+   "PASS",
+   "longest 3.22 s"
+  ],
+  [
+   "first 3 s: 2-4 shots, no title",
+   "PASS",
+   "4 shots start before 3 s"
+  ],
+  [
+   "hard cuts 90%+",
+   "PASS",
+   "94.7% hard cuts"
+  ],
+  [
+   "last shot held ~3 s",
+   "PASS",
+   "3.22 s"
+  ],
+  [
+   "signs / counters in scene",
+   "PASS",
+   "8 signs, 1 counters"
+  ],
+  [
+   "shots cover the voice exactly",
+   "PASS",
+   "contiguous from 0 to the end"
+  ]
+ ],
+ "review": null
+}

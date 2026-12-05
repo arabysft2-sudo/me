@@ -1,0 +1,38 @@
+{
+ "job": "wing-test",
+ "source": "override (shotlist.override.json)",
+ "duration": 63.11,
+ "frames": 1893,
+ "words": 150,
+ "stats": {
+  "shots": 38,
+  "per_min": 36.1,
+  "mean": 1.66,
+  "under_2s_pct": 73.7,
+  "max": 3.22,
+  "min": 0.67,
+  "hard_cut_pct": 94.7,
+  "first_3s_shots": 4,
+  "last_shot": 3.22,
+  "cameras": {
+   "macro_insert": 12,
+   "dolly_push_in": 6,
+   "ecu_face": 5,
+   "wide_establish": 4,
+   "low_tilt_up": 3,
+   "medium": 3,
+   "crane_up": 2,
+   "ots": 1,
+   "orbit_reveal": 1,
+   "dolly_pull_out": 1
+  },
+  "signs": 8,
+  "counters": 1,
+  "covers": true
+ },
+ "fixes": [],
+ "llm": {},
+ "sfx_placed": 25,
+ "log": [],
+ "seconds": 0.3
+}
