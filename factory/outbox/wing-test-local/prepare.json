@@ -1,0 +1,56 @@
+{
+ "job": "wing-test-local",
+ "source": "local model (Qwen3.5-4B-Q4_K_M, llama.cpp)",
+ "duration": 63.11,
+ "frames": 1893,
+ "words": 150,
+ "stats": {
+  "shots": 35,
+  "per_min": 33.3,
+  "mean": 1.8,
+  "under_2s_pct": 68.6,
+  "max": 3.22,
+  "min": 0.83,
+  "hard_cut_pct": 97.1,
+  "first_3s_shots": 3,
+  "last_shot": 3.22,
+  "cameras": {
+   "dolly_push_in": 15,
+   "ecu_face": 5,
+   "macro_insert": 5,
+   "medium": 4,
+   "wide_establish": 2,
+   "dolly_pull_out": 2,
+   "low_tilt_up": 1,
+   "orbit_reveal": 1
+  },
+  "signs": 25,
+  "counters": 0,
+  "covers": true
+ },
+ "fixes": [
+  "shot 27: medium without a character -> macro_insert",
+  "last shot: removed a shot it swallowed",
+  "last shot held from 59.89s (3.22s)",
+  "split shot 1 at 1.18s (first 3 s need 3 shots)"
+ ],
+ "llm": {
+  "provider": "local",
+  "model": "Qwen3.5-4B-Q4_K_M",
+  "segments": 35,
+  "calls": 6,
+  "attempts": 6,
+  "leftover_errors": 0,
+  "seconds": 626.8
+ },
+ "sfx_placed": 38,
+ "log": [
+  "  local call: 82.3s, tokens in 2587 out 189",
+  "  local call: 134.5s, tokens in 2322 out 1047",
+  "  local call: 118.3s, tokens in 2433 out 920",
+  "  local call: 134.1s, tokens in 2424 out 1065",
+  "  local call: 116.9s, tokens in 2447 out 869",
+  "  local call: 40.7s, tokens in 2340 out 257"
+ ],
+ "seconds": 627.1
+}
