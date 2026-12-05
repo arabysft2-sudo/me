@@ -696,12 +696,12 @@ function shots(): Shot[] {
       shutterMax: 0.25,
       cam: (t) => {
         const k = easeOutCubic(remap(t, W.fired, W.bullets));
-        return { pos: V(lerp(-1.0, -0.8, k), 1.45, lerp(17.2, 16.7, k)), tgt: V(2.0, 1.3, 13.4), fov: 50 };
+        return { pos: V(lerp(2.9, 2.7, k), lerp(1.5, 1.45, k), lerp(8.6, 9.2, k)), tgt: V(lerp(2.0, 2.1, k), 1.35, 14.0), fov: 50 };
       },
       act: (t, f) => {
         f.ride(S_STOP - 0.25, 0, t, { ff: { face: t > W.fired + 0.15 ? 'shock' : 'neutral', turn: 0.6, emanata: t > W.fired + 0.15 ? 1 : 0 }, sophie: { face: t > W.fired + 0.5 ? 'shock' : 'neutral', turn: 0.6 } });
         const kick = [W.fired + 0.08, W.fired + 0.48].map((x) => Math.max(0, 1 - Math.abs(t - x) / 0.09));
-        f.put('princip', PRINCIP.clone().setY(0.16), { face: 'angry', arms: 'gun', phase: Math.max(...kick) * 0.5, turn: -0.8, flush: 0.8, flushColor: '#d8343a', emanata: 1 });
+        f.put('princip', PRINCIP.clone().setY(0.16), { face: 'angry', arms: 'gun', phase: Math.max(...kick) * 0.5, turn: 0.8, flush: 0.8, flushColor: '#d8343a', emanata: 1 });
         f.muzzleAt(Math.max(...kick));
       },
     },
@@ -849,7 +849,7 @@ function shots(): Shot[] {
       cam: (t) => {
         const k = easeInOutSine(remap(t, W.dead, W.end - 0.6));
         const g = STOP.clone().add(V(-0.4, 0, 1.4));
-        return { pos: V(lerp(-1.6, -4, k), lerp(0.8, 26, k), lerp(9.0, -16, k)), tgt: g.clone().lerp(V(-2, 0, 14), k).setY(lerp(0.2, 0, k)), fov: lerp(46, 54, k) };
+        return { pos: V(lerp(-1.6, -7, k), lerp(0.8, 17, k), lerp(9.0, -22, k)), tgt: g.clone().lerp(V(-3, 3, 16), k).setY(lerp(0.2, 3, k)), fov: lerp(46, 56, k) };
       },
       act: (t, f) => {
         f.helmetFall(99, 0, 1);
@@ -861,6 +861,8 @@ function shots(): Shot[] {
   joinAt(S, '11 push in', W.onCar + 0.05, 0.7);
   joinAt(S, '20 push', W.entered, 0.9, 0, true);
   joinAt(S, '32 macro', W.fired, 0.7);
+  joinAt(S, '05 wide', W.ff, 1.0);
+  joinAt(S, '24 macro', W.chance, 0.9, 1.5);
   return S;
 }
 
@@ -1075,7 +1077,7 @@ export class Film {
       w.mapSpark.visible = true;
       w.mapSpark.position.copy(sj).add(V(0, 0.2 + (1 - k) * 0.6, 0));
       const fl = t > a0 ? 1 + 0.6 * Math.exp(-(t - a0) * 4) : 0.6;
-      w.mapSpark.scale.setScalar((sparkOnly ? 0.09 : 0.16) * fl * (0.9 + 0.1 * Math.sin(t * 40)));
+      w.mapSpark.scale.setScalar((sparkOnly ? 0.1 : 0.14) * fl * (0.9 + 0.1 * Math.sin(t * 40)));
       w.sparkLight.position.copy(sj).add(V(0, 0.3, 0));
       w.sparkLight.intensity = t > a0 ? 1.2 : 0.5;
     }

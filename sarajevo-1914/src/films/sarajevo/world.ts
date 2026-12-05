@@ -519,7 +519,7 @@ export function buildWorld(scene: THREE.Scene): World {
   ground(600, 280, grass, city, 0, -0.05, -34 - 140);
   // the river: a stone channel with green-blue water
   const water = waterTex();
-  const waterM = new THREE.MeshStandardMaterial({ map: water, roughness: 0.35, metalness: 0.05, color: '#a8c8d0' });
+  const waterM = new THREE.MeshStandardMaterial({ map: water, roughness: 0.5, metalness: 0.0, color: '#7ea4ae' });
   ground(600, 20, waterM, city, 0, -2.3, -16);
   box(600, 2.6, 0.6, stoneDark, city, 0, -1.2, QUAY.river - 0.3);
   box(600, 2.6, 0.6, stoneDark, city, 0, -1.2, -25.7);
@@ -1026,7 +1026,7 @@ export function buildWorld(scene: THREE.Scene): World {
     }
     mapFlames = new Flames(fs, 9);
     g.add(mapFlames.mesh);
-    mapSpark = glowSprite('#ffffff', 0.5);
+    mapSpark = glowSprite('#ff7a2a', 0.5); // orange: a white spark vanished against the yellow tile
     g.add(mapSpark);
     sparkLight = new THREE.PointLight('#ff9a40', 0, 6, 2);
     g.add(sparkLight);

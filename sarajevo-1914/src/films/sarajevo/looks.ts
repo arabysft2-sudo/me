@@ -88,8 +88,8 @@ export const STUDY_LOOK: Look = {
   ...ROOM,
   hemiSky: '#ffe6c8', hemiGround: '#5a3a2a', hemi: 1.0, envKind: 'warm', env: 0.7, key: 1.4, keyColor: '#fff0d8', keyDir: SUN_DIR,
   fog: '#4a2a22', fogDensity: 0.004, clear: '#3a2420', tint: [1.03, 0.98, 0.93],
-  ink: 0.6, bloom: 0.25, bloomThreshold: 1.15,
-  grade: { exposure: 1.05, lift: 0.05, gain: 1.0, sat: 1.2, contrast: 1.03, warm: 0.01 },
+  ink: 0.6, bloom: 0.12, bloomThreshold: 1.3,
+  grade: { exposure: 1.0, lift: 0.05, gain: 1.0, sat: 1.2, contrast: 1.03, warm: 0.01 },
   shadow: [1500, 0, 6], lamp: 1,
 };
 /** the hospital ward: white, pale green, cool window light */
