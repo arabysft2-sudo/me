@@ -813,7 +813,8 @@ export function buildWorld(scene: THREE.Scene): World {
     });
     const lg = new THREE.PlaneGeometry(0.42, 0.21);
     lg.rotateX(-Math.PI / 2);
-    mesh(lg, new THREE.MeshStandardMaterial({ map: lab, roughness: 0.6 }), tape, -1.0, 0.035, 0.18, false);
+    const lm = mesh(lg, new THREE.MeshStandardMaterial({ map: lab, roughness: 0.6 }), tape, -1.0, 0.035, 0.18, false);
+    lm.rotation.y = Math.PI; // reads the right way up from the street side
   }
   tape.position.copy(PRINCIP).add(V(-0.25, 0.16, 0));
   tape.visible = false;
@@ -1007,7 +1008,8 @@ export function buildWorld(scene: THREE.Scene): World {
         const lg = new THREE.PlaneGeometry(0.62, 0.155);
         lg.rotateX(-Math.PI / 2);
         const p = mapXY(lo, la);
-        mesh(lg, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: true, alphaTest: 0.3 }), g, p.x, MAP_C.y + 0.05, p.z, false);
+        // a child of its tile: when the tile rises (scale.y), the label rides on top of it
+        mesh(lg, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: true, alphaTest: 0.3 }), ms, p.x - MAP_C.x, 0.045, p.z - MAP_C.z, false);
       }
     }
     // Sarajevo: a red pin
@@ -1246,21 +1248,24 @@ export function buildWorld(scene: THREE.Scene): World {
     crosses.build(g);
     poppies.build(g);
     // the stone with the number
-    const num = canvasTexture(1024, 512, (c) => {
+    const num = canvasTexture(640, 960, (c) => {
       c.fillStyle = '#e8e0d0';
-      c.fillRect(0, 0, 1024, 512);
+      c.fillRect(0, 0, 640, 960);
       c.fillStyle = '#2a2420';
-      c.font = '900 190px Inter';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText('20,000,000', 512, 210);
-      c.font = '900 96px Cairo';
-      c.fillText('١٩١٤ - ١٩١٨', 512, 400);
+      c.font = '900 380px Inter';
+      c.fillText('20', 320, 300);
+      c.font = '900 150px Cairo';
+      c.fillText('مليون', 320, 600);
+      c.font = '900 80px Cairo';
+      c.fillStyle = '#8a2a24';
+      c.fillText('١٩١٤ - ١٩١٨', 320, 820);
     });
     const stoneM = paint('stone', { base: '#efe8da', seed: 11, tint: '#e8e0d0', grime: 0.2 });
-    box(3.4, 2.0, 0.6, stoneM, g, F.x, 1.0, F.z + 0.4);
-    const ng = new THREE.PlaneGeometry(3.1, 1.55);
-    mesh(ng, new THREE.MeshStandardMaterial({ map: num, roughness: 0.8 }), g, F.x, 1.05, F.z + 0.71, false);
+    box(1.9, 2.8, 0.6, stoneM, g, F.x, 1.4, F.z + 0.4);
+    const ng = new THREE.PlaneGeometry(1.6, 2.4);
+    mesh(ng, new THREE.MeshStandardMaterial({ map: num, roughness: 0.8 }), g, F.x, 1.45, F.z + 0.71, false);
   }
 
   wins.frames.build(root);
@@ -1306,7 +1311,6 @@ export function buildWorld(scene: THREE.Scene): World {
         f.mesh.geometry.computeVertexNormals();
       }
       for (const fl of [mapFlames, candleFlame, warFlames]) fl.mat.uniforms.uTime.value = t;
-      warSmoke.update(t + 3);
     },
   };
   return world;

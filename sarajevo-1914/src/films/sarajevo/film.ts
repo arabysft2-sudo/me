@@ -402,7 +402,7 @@ function shots(): Shot[] {
       shutterMax: 0.4,
       cam: (t) => {
         const b = bombAtT(t) ?? HAND;
-        return { pos: b.clone().add(V(-2.4, 0.5, -1.6)), tgt: b.clone().lerp(carPt(sAt(t, W.one, W.saved, 17, 22), V(-1.5, 1.5, 0)), 0.3), fov: 46 };
+        return { pos: b.clone().add(V(-3.0, 0.9, -2.4)), tgt: b.clone().lerp(carPt(sAt(t, W.one, W.saved, 17, 22), V(-1.5, 1.5, 0)), 0.12), fov: 50 };
       },
       act: (t, f) => {
         f.ride(sAt(t, W.one, W.saved, 17, 22), 0, t, { ff: { face: 'neutral', turn: 0.4 }, sophie: { face: 'neutral', turn: 0.2 } });
@@ -529,7 +529,7 @@ function shots(): Shot[] {
       aperture: 0,
       cam: (t) => {
         const k = easeInOutSine(remap(t, W.entered, W.street));
-        return { pos: V(lerp(-3.0, -2.6, k), lerp(1.0, 1.15, k), lerp(12.5, 11.5, k)), tgt: V(lerp(3.8, 1.0, k), lerp(4.0, 1.5, k), lerp(9.6, 6.5, k)), fov: 52 };
+        return { pos: V(lerp(-3.0, -2.6, k), lerp(1.0, 1.15, k), lerp(12.5, 11.5, k)), tgt: V(lerp(3.2, 1.0, k), lerp(2.4, 1.3, k), lerp(8.6, 6.0, k)), fov: 54 };
       },
       act: (t, f) => {
         f.ride(sAt(t, W.entered, W.street, S_CORNER + 0.5, S_CORNER + 10), 0, t);
@@ -637,7 +637,7 @@ function shots(): Shot[] {
       hand: 0.8,
       cam: (t) => {
         const k = easeInOutSine(remap(t, W.hope, W.found2));
-        return { pos: V(lerp(-0.6, -0.4, k), 1.4, lerp(13.6, 15.8, k)), tgt: V(3.0, 1.2, lerp(15.2, 17.4, k)), fov: 46 };
+        return { pos: V(lerp(-0.6, -0.4, k), 1.4, lerp(11.4, 13.8, k)), tgt: V(3.0, 1.1, lerp(14.6, 17.0, k)), fov: 48 };
       },
       act: (t, f) => {
         const k = easeInOutSine(remap(t, W.left - 0.1, W.found2));
@@ -652,7 +652,7 @@ function shots(): Shot[] {
       aperture: 1.5,
       cam: (t) => {
         const k = easeOutCubic(remap(t, W.found2, W.metres));
-        return { pos: V(lerp(3.85, 3.75, k), lerp(1.95, 1.9, k), lerp(16.2, 15.3, k)), tgt: carPt(S_STOP - 0.25, V(-1.0, 1.8, 0)), fov: lerp(48, 40, k) };
+        return { pos: V(lerp(3.9, 3.8, k), lerp(1.8, 1.75, k), lerp(16.6, 15.8, k)), tgt: carPt(S_STOP - 0.25, V(-1.0, 1.6, 0)), fov: lerp(50, 42, k) };
       },
       act: (t, f) => {
         f.ride(S_STOP - 0.25, 0, t, { ff: { face: 'neutral', turn: 0.6 }, sophie: { face: 'neutral', turn: 0.6 }, driver: { face: 'worried', arms: 'wheel' } });
@@ -682,7 +682,7 @@ function shots(): Shot[] {
       cam: (t) => {
         const k = easeOutCubic(remap(t, W.pistol, W.fired));
         const hnd = PRINCIP.clone().add(V(-0.3, 1.12, 0));
-        return { pos: hnd.clone().add(V(lerp(0.2, 0.05, k), lerp(0.0, 0.05, k), lerp(-1.4, -1.15, k))), tgt: hnd.clone().add(V(-0.1, 0, 0)), fov: 40 };
+        return { pos: hnd.clone().add(V(lerp(0.1, -0.05, k), lerp(0.05, 0.1, k), lerp(-2.0, -1.65, k))), tgt: hnd.clone().add(V(-0.05, 0.05, 0)), fov: 42 };
       },
       act: (t, f) => {
         f.ride(S_STOP - 0.25, 0, t);
@@ -696,7 +696,7 @@ function shots(): Shot[] {
       shutterMax: 0.25,
       cam: (t) => {
         const k = easeOutCubic(remap(t, W.fired, W.bullets));
-        return { pos: V(lerp(1.8, 1.9, k), 1.7, lerp(17.4, 17.0, k)), tgt: V(1.7, 1.5, 13.1), fov: 48 };
+        return { pos: V(lerp(-1.0, -0.8, k), 1.45, lerp(17.2, 16.7, k)), tgt: V(2.0, 1.3, 13.4), fov: 50 };
       },
       act: (t, f) => {
         f.ride(S_STOP - 0.25, 0, t, { ff: { face: t > W.fired + 0.15 ? 'shock' : 'neutral', turn: 0.6, emanata: t > W.fired + 0.15 ? 1 : 0 }, sophie: { face: t > W.fired + 0.5 ? 'shock' : 'neutral', turn: 0.6 } });
@@ -796,7 +796,7 @@ function shots(): Shot[] {
       a: W.austria, b: W.serbia, look: STUDY_LOOK,
       cam: (t) => {
         const k = easeOutCubic(remap(t, W.austria, W.serbia));
-        return { pos: PAPER.clone().add(V(lerp(0.2, 0.08, k), lerp(1.2, 0.85, k), lerp(0.75, 0.5, k))), tgt: PAPER.clone().add(V(0, 0, -0.06)), fov: 44 };
+        return { pos: PAPER.clone().add(V(lerp(0.2, 0.08, k), lerp(1.45, 1.1, k), lerp(0.85, 0.6, k))), tgt: PAPER.clone().add(V(0, 0, -0.04)), fov: 46 };
       },
     },
     {
@@ -825,6 +825,7 @@ function shots(): Shot[] {
         return { pos: WAR.clone().add(V(lerp(-3, 1, k), 1.9, 4.2)), tgt: WAR.clone().add(V(lerp(-1, 3, k), 1.3, -10)), fov: 50 };
       },
       act: (t, f) => {
+        f.world.warSmoke.update(t - W.ww1 + 2.0);
         f.put('soldier1', WAR.clone().add(V(-1.0, 0.05, 0.4)), { face: 'worried', arms: 'down', turn: 0.3, emanata: 1 });
         f.put('soldier2', WAR.clone().add(V(1.6, 0.05, -0.2)), { face: 'determined', arms: 'point', turn: -0.3 });
         f.put('soldier3', WAR.clone().add(V(4.0, 0.05, 0.3)), { face: 'shock', arms: 'up', turn: -0.4, emanata: 1 });
@@ -836,7 +837,7 @@ function shots(): Shot[] {
       a: W.twenty, b: W.dead, look: FIELD_LOOK,
       cam: (t) => {
         const k = easeInOutSine(remap(t, W.twenty, W.dead));
-        return { pos: CROSSES.clone().add(V(lerp(-0.4, -1.2, k), lerp(1.25, 2.6, k), lerp(2.2, 4.8, k))), tgt: CROSSES.clone().add(V(0, lerp(1.25, 1.0, k), 0)), fov: 46 };
+        return { pos: CROSSES.clone().add(V(lerp(-0.2, -1.4, k), lerp(1.5, 3.0, k), lerp(3.1, 6.5, k))), tgt: CROSSES.clone().add(V(0, lerp(1.5, 1.2, k), 0)), fov: 46 };
       },
     },
     {
@@ -995,6 +996,7 @@ export class Film {
     w.car.group.visible = false;
     w.bomb.visible = false;
     w.blast.update(-10);
+    w.warSmoke.update(-10);
     w.blastGlow.visible = false;
     w.muzzle.visible = false;
     w.helmet.visible = false;
@@ -1073,9 +1075,9 @@ export class Film {
       w.mapSpark.visible = true;
       w.mapSpark.position.copy(sj).add(V(0, 0.2 + (1 - k) * 0.6, 0));
       const fl = t > a0 ? 1 + 0.6 * Math.exp(-(t - a0) * 4) : 0.6;
-      w.mapSpark.scale.setScalar((sparkOnly ? 0.25 : 0.35) * fl * (0.9 + 0.1 * Math.sin(t * 40)));
+      w.mapSpark.scale.setScalar((sparkOnly ? 0.09 : 0.16) * fl * (0.9 + 0.1 * Math.sin(t * 40)));
       w.sparkLight.position.copy(sj).add(V(0, 0.3, 0));
-      w.sparkLight.intensity = t > a0 ? 3 : 1;
+      w.sparkLight.intensity = t > a0 ? 1.2 : 0.5;
     }
     if (sparkOnly) return;
     const g = smoothstep(a1, a2, t);
