@@ -150,11 +150,14 @@ def dsl_text():
 - props: up to 3 of {{type, slot, label?, action?}}  type: {j(V['props'])}
     slot: {j(V['prop_slots'])} ("held" = in the first character's hand); label = short text painted on it
     action: {j(V['prop_actions'])}
-- sign: null or {{text (1-4 words, digits for numbers, Arabic or English), kind: {j(V['sign_kinds'])}, slot: {j(V['sign_slots'])}}}
+- sign: null or {{text, kind: {j(V['sign_kinds'])}, slot: {j(V['sign_slots'])}}}. text = 1-3 words copied from the
+    narration (Arabic) or its number in digits; only on shots where the key idea needs repeating (about 1 shot in 3)
 - number: null or a number to show on a counter (e.g. "40,000") -> use camera macro_insert with focus "number"
 - fx: up to 2 of {j(V['fx'])}
 - sfx: up to 2 of {j(V['sfx'])}
 - transition: cut|dissolve (cut almost always)
+VARIETY: never use the same camera on 3 shots in a row; change set when the story changes place; costumes in bright
+saturated colours (no browns/greys); cast ids are short English role words (mechanic, chief, worker1).
 """
 
 

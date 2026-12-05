@@ -77,6 +77,20 @@ def _color(c, fallback):
     return c if isinstance(c, str) and HEX.match(c) else fallback
 
 
+def brighten(c, min_s=0.6, min_v=0.86):
+    """the house look is bright and saturated: lift dull costume colours (browns, greys) into it, keep the hue"""
+    import colorsys
+    if not (isinstance(c, str) and HEX.match(c)):
+        return c
+    r, g, b = (int(c[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    h, sat, v = colorsys.rgb_to_hsv(r, g, b)
+    if sat < 0.12:  # grey/white/black: keep greys only if light; dark greys become navy
+        return c if v > 0.8 else '#2f4f8f'
+    sat, v = max(sat, min_s), max(v, min_v)
+    r, g, b = colorsys.hsv_to_rgb(h, sat, v)
+    return '#%02x%02x%02x' % (round(r * 255), round(g * 255), round(b * 255))
+
+
 def _num(v, d):
     try:
         f = float(v)
@@ -98,9 +112,9 @@ def sanitize_cast(raw_cast, V):
         seen.add(cid)
         out.append({
             'id': cid,
-            'body': _color(c.get('body'), PALETTE[i % len(PALETTE)]),
+            'body': brighten(_color(c.get('body'), PALETTE[i % len(PALETTE)])),
             'hat': pick(c.get('hat', 'cap'), V['hats'], default='cap'),
-            'hat_color': _color(c.get('hat_color'), HATCOL[i % len(HATCOL)]),
+            'hat_color': brighten(_color(c.get('hat_color'), HATCOL[i % len(HATCOL)]), 0.5, 0.7),
             'hair': _color(c.get('hair'), '#3a2a1e'),
             'mustache': bool(c.get('mustache', False)),
             'glasses': bool(c.get('glasses', False)),
@@ -459,10 +473,40 @@ def enforce(raw, words, duration, title=None):
             if s['start'] < 3.0 and s['sign'] and tn and re.sub(r'\W+', '', s['sign']['text']) == tn:
                 s['sign'] = None
                 log.append('removed a title sign from the first 3 s')
+    # numbers on signs must be numbers the narration says (small models invent them)
+    from common import caption_words
+    said = {re.sub(r'[^0-9]', '', w['w']) for w in caption_words(words) if re.search(r'\d', w['w'])}
+    for i, s in enumerate(shots):
+        if s['sign'] and re.search(r'\d', s['sign']['text']):
+            if re.sub(r'[^0-9]', '', s['sign']['text']) not in said and not any(n and n in re.sub(r'[^0-9]', '', s['sign']['text']) for n in said):
+                log.append(f'shot {i + 1}: dropped sign "{s["sign"]["text"]}" (number not in the narration)')
+                s['sign'] = None
+        if s['number'] and re.sub(r'[^0-9]', '', s['number']) not in said:
+            s['number'] = None
+    # a new place opens wide (unless the shot is an insert on a number/prop)
+    for i in range(1, len(shots) - 1):
+        if shots[i]['set'] != shots[i - 1]['set'] and shots[i]['camera'] not in ('macro_insert', 'wide_establish') and shots[i]['start'] >= 3.0:
+            log.append(f'shot {i + 1}: new place ({shots[i]["set"]}) -> wide_establish')
+            shots[i]['camera'] = 'wide_establish'
+    # variety: never the same camera on three shots in a row
+    for i in range(2, len(shots) - 1):
+        if shots[i]['camera'] == shots[i - 1]['camera'] == shots[i - 2]['camera']:
+            new = alt_camera(shots[i])
+            if new == shots[i]['camera']:
+                new = 'wide_establish' if shots[i]['camera'] != 'wide_establish' else 'dolly_push_in'
+            log.append(f'shot {i + 1}: third {shots[i]["camera"]} in a row -> {new}')
+            shots[i]['camera'] = new
+            if new == 'macro_insert':
+                shots[i]['focus'] = object_focus(shots[i]) or shots[i]['focus']
+            elif new == 'ecu_face' and shots[i]['characters']:
+                shots[i]['focus'] = 'char:' + shots[i]['characters'][-1]['id']
+            elif new == 'wide_establish':
+                shots[i]['focus'] = 'set'
     for i, s in enumerate(shots):
         spoken = [w['w'] for w in words if s['start'] - 0.01 <= w['s'] < s['end'] - 0.01]
         s['text'] = ' '.join(spoken)
-        digits = [w for w in spoken if re.search(r'\d', w)]
+        cw = caption_words([w for w in words if s['start'] - 0.01 <= w['s'] < s['end'] - 0.01])
+        digits = [w['w'] for w in cw if re.search(r'\d', w['w'])]
         if digits and not s['number'] and not (s['sign'] and re.search(r'\d', s['sign']['text'])):
             s['number'] = digits[0]
             log.append(f'shot {i + 1}: added a counter for "{digits[0]}"')
