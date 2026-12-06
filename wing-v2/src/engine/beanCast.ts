@@ -11,9 +11,13 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { lerp, rng } from './util';
 
 // ---------------------------------------------------------------- the spec
-export type BeanRole = 'pilot' | 'mechanic' | 'boss';
+export type BeanRole =
+  | 'pilot' | 'mechanic' | 'boss'
+  // silence (The Silence Seller): the salesman, the baker, the grocer, the little girl, townspeople and kids
+  | 'salesman' | 'baker' | 'grocer' | 'girl'
+  | 'townA' | 'townB' | 'townC' | 'townD' | 'kidA' | 'kidB' | 'kidC';
 export type BeanExpr = 'neutral' | 'happy' | 'shocked' | 'smug' | 'angry' | 'worried';
-export type BeanArms = 'down' | 'point' | 'up' | 'hips' | 'wave';
+export type BeanArms = 'down' | 'point' | 'up' | 'hips' | 'wave' | 'carry' | 'hold' | 'drum';
 export type BeanMouth = 'smile' | 'dot' | 'o' | 'frown' | 'smirk' | 'flat' | 'grin';
 
 export interface BeanSpec {
@@ -23,7 +27,9 @@ export interface BeanSpec {
   shoes: 'boots' | 'oxfords';
   shoeColor: string;
   /** pilot: leather aviator cap and goggles; mechanic: tool belt; boss: striped tie */
-  outfit: 'aviator' | 'toolbelt' | 'tie' | 'none';
+  outfit: 'aviator' | 'toolbelt' | 'tie' | 'tophat' | 'chef' | 'apron' | 'bow' | 'cap' | 'none';
+  /** the accessory's own colour (tophat band, apron stripes, bow, cap) */
+  accent?: string;
   /** the resting mouth (neutral face) */
   restMouth?: BeanMouth;
   /** overall size (1 = 1.5 m to the crown) */
@@ -35,6 +41,19 @@ export const BEAN_SPECS: Record<BeanRole, BeanSpec> = {
   pilot: { name: 'Pilot', body: '#a94b33', shoes: 'boots', shoeColor: '#8a5430', outfit: 'aviator', restMouth: 'dot', scale: 1.0, seed: 11 },
   mechanic: { name: 'Mechanic', body: '#24806f', shoes: 'boots', shoeColor: '#4a4b4f', outfit: 'toolbelt', restMouth: 'smile', scale: 1.0, seed: 12 },
   boss: { name: 'Boss', body: '#b97c1e', shoes: 'oxfords', shoeColor: '#141416', outfit: 'tie', restMouth: 'smile', scale: 1.02, seed: 13 },
+  // silence: the con man (aubergine, tall dark top hat with a gold band), the baker (cobalt, chef's hat), the grocer
+  // (olive, striped apron), the little girl (fuchsia, a hair bow), townspeople and kids (no accessory, or a cap)
+  salesman: { name: 'Salesman', body: '#6a2c7e', shoes: 'oxfords', shoeColor: '#141416', outfit: 'tophat', accent: '#e2b23a', restMouth: 'smirk', scale: 1.04, seed: 21 },
+  baker: { name: 'Baker', body: '#2453c8', shoes: 'boots', shoeColor: '#5a3a26', outfit: 'chef', restMouth: 'smile', scale: 1.06, seed: 22 },
+  grocer: { name: 'Grocer', body: '#6e7f22', shoes: 'boots', shoeColor: '#6a4128', outfit: 'apron', accent: '#c8402f', restMouth: 'flat', scale: 1.0, seed: 23 },
+  girl: { name: 'Girl', body: '#e0338f', shoes: 'oxfords', shoeColor: '#c81e2a', outfit: 'bow', accent: '#ffd23a', restMouth: 'smile', scale: 0.7, seed: 24 },
+  townA: { name: 'TownA', body: '#b5502f', shoes: 'boots', shoeColor: '#5a3a26', outfit: 'none', restMouth: 'smile', scale: 1.0, seed: 31 },
+  townB: { name: 'TownB', body: '#1f8a7a', shoes: 'oxfords', shoeColor: '#3a2a20', outfit: 'none', restMouth: 'dot', scale: 0.97, seed: 32 },
+  townC: { name: 'TownC', body: '#c98a1c', shoes: 'boots', shoeColor: '#4a4b4f', outfit: 'none', restMouth: 'smile', scale: 1.02, seed: 33 },
+  townD: { name: 'TownD', body: '#56739a', shoes: 'oxfords', shoeColor: '#141416', outfit: 'none', restMouth: 'flat', scale: 1.0, seed: 34 },
+  kidA: { name: 'KidA', body: '#17998a', shoes: 'oxfords', shoeColor: '#f2f2ee', outfit: 'cap', accent: '#ff7a1a', restMouth: 'smile', scale: 0.64, seed: 41 },
+  kidB: { name: 'KidB', body: '#d39a16', shoes: 'oxfords', shoeColor: '#2a5bd8', outfit: 'cap', accent: '#2a5bd8', restMouth: 'dot', scale: 0.62, seed: 42 },
+  kidC: { name: 'KidC', body: '#c2553a', shoes: 'boots', shoeColor: '#4a4b4f', outfit: 'none', restMouth: 'smile', scale: 0.7, seed: 43 },
 };
 
 // ---------------------------------------------------------------- the pose (every animatable parameter)
@@ -244,6 +263,10 @@ const ARM_POSES: Record<BeanArms, { R: ArmAngles; L: ArmAngles }> = {
   up: { R: [2.45, 0.25, 0, 0.45], L: [2.45, 0.25, 0, 0.45] },
   hips: { R: [0.8, -0.1, -1.45, 1.7], L: [0.8, -0.1, -1.45, 1.7] },
   wave: { R: [2.2, 0.2, 0, 0.7], L: [0.13, 0.05, 0, 0.14] },
+  // silence: both arms forward round a crate; one arm up and forward holding a jar near the face; both arms up front (drumming)
+  carry: { R: [0.22, 1.05, 0, 0.75], L: [0.22, 1.05, 0, 0.75] },
+  hold: { R: [0.12, 2.25, 0, 0.25], L: [0.13, 0.05, 0, 0.14] },
+  drum: { R: [0.35, 1.45, 0, 0.9], L: [0.35, 1.45, 0, 0.9] },
 };
 
 const BROW = '#2b1912';
@@ -258,7 +281,7 @@ export class BeanActor {
   private yaw = 0;
   private hipL = new THREE.Group();
   private hipR = new THREE.Group();
-  private arm: Record<'L' | 'R', { sh: THREE.Group; el: THREE.Group }>;
+  private arm: Record<'L' | 'R', { sh: THREE.Group; el: THREE.Group; mitt: THREE.Mesh }>;
   private eyes: { pivot: THREE.Group; ball: THREE.Group; lid: THREE.Mesh; lidPivot: THREE.Group; pupil: THREE.Group; side: number }[] = [];
   private brows: { g: THREE.Group; base: THREE.Vector3; side: number }[] = [];
   private mouths: Record<BeanMouth, THREE.Object3D>;
@@ -410,7 +433,7 @@ export class BeanActor {
       const mitt = this.add(new THREE.SphereGeometry(AR * 1.18, 20, 14), armMat, el);
       mitt.position.y = -0.17;
       mitt.scale.set(1, 1.15, 0.92);
-      return { sh, el };
+      return { sh, el, mitt };
     };
     this.arm = { L: mk('L'), R: mk('R') };
 
@@ -430,6 +453,11 @@ export class BeanActor {
     if (spec.outfit === 'aviator') this.aviator(inner);
     if (spec.outfit === 'toolbelt') this.toolbelt(inner);
     if (spec.outfit === 'tie') this.tie(inner);
+    if (spec.outfit === 'tophat') this.tophat(inner, spec.accent ?? '#e2b23a');
+    if (spec.outfit === 'chef') this.chef(inner);
+    if (spec.outfit === 'apron') this.apron(inner, spec.accent ?? '#c8402f');
+    if (spec.outfit === 'bow') this.bow(inner, spec.accent ?? '#ffd23a');
+    if (spec.outfit === 'cap') this.cap(inner, spec.accent ?? '#ff7a1a');
 
     this.root.scale.setScalar(this.scale);
 
@@ -725,6 +753,105 @@ export class BeanActor {
     tex.repeat.set(14, 14);
   }
 
+  // ------------------------------------------------ silence's accessories (simple shapes on the body's surface)
+  /** the salesman's tall dark top hat with a gold band, worn a touch to one side */
+  private tophat(inner: THREE.Object3D, band: string) {
+    const felt = clay('#1f1826', { rough: 0.7, sheen: 0.5, bump: 0.4, warm: 0.03 });
+    const gold = clay(band, { rough: 0.45, sheen: 0.3, coat: 0.3, bump: 0.1, warm: 0.06 });
+    const g = new THREE.Group();
+    g.position.set(0.01, 1.405, 0);
+    g.rotation.z = -0.09;
+    g.rotation.x = -0.04;
+    inner.add(g);
+    const brim = this.add(new THREE.CylinderGeometry(0.345, 0.345, 0.028, 48), felt, g);
+    brim.position.y = 0.0;
+    const rimT = this.add(new THREE.TorusGeometry(0.345, 0.016, 10, 48), felt, g);
+    rimT.rotation.x = Math.PI / 2;
+    const crown = this.add(new THREE.CylinderGeometry(0.212, 0.2, 0.4, 48), felt, g);
+    crown.position.y = 0.214;
+    const band2 = this.add(new THREE.CylinderGeometry(0.205, 0.203, 0.075, 48), gold, g);
+    band2.position.y = 0.06;
+  }
+  /** the baker's tall white chef's hat */
+  private chef(inner: THREE.Object3D) {
+    const cloth = clay('#f7f4ec', { rough: 0.75, sheen: 0.35, bump: 0.5, warm: 0.02 });
+    const g = new THREE.Group();
+    g.position.set(0, 1.39, 0);
+    inner.add(g);
+    const band = this.add(new THREE.CylinderGeometry(0.228, 0.212, 0.15, 40), cloth, g);
+    band.position.y = 0.075;
+    const puff = this.add(new THREE.SphereGeometry(0.26, 32, 20), cloth, g);
+    puff.position.y = 0.27;
+    puff.scale.set(1, 0.72, 1);
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 + 0.3;
+      const p = this.add(new THREE.SphereGeometry(0.13, 20, 14), cloth, g);
+      p.position.set(Math.sin(a) * 0.15, 0.36, Math.cos(a) * 0.15);
+    }
+  }
+  /** the grocer's striped apron, bent onto the front of the body, with a waist tie and a pocket */
+  private apron(inner: THREE.Object3D, stripe: string) {
+    const tex = canvasTex(128, 128, (c) => {
+      c.fillStyle = '#f4ecd6';
+      c.fillRect(0, 0, 128, 128);
+      c.fillStyle = stripe;
+      for (let x = 0; x < 128; x += 32) c.fillRect(x + 4, 0, 14, 128);
+    });
+    tex.repeat.set(1, 1);
+    const m = new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.75, sheen: 0.3, sheenRoughness: 0.6, sheenColor: new THREE.Color('#ffffff'), bumpMap: noiseTex(), bumpScale: 0.3, side: THREE.DoubleSide });
+    const g = new THREE.PlaneGeometry(0.5, 0.56, 24, 24);
+    g.translate(0, 0.72, 0);
+    this.add(wrap(g, 0, 0.012), m, inner);
+    // the bib's straps over the shoulders
+    const strapM = clay('#f4ecd6', { rough: 0.7, warm: 0.02 });
+    for (const s of [-1, 1]) {
+      const pts: THREE.Vector3[] = [];
+      for (let i = 0; i <= 10; i++) {
+        const y = lerp(0.99, 1.05, i / 10);
+        pts.push(surf(s * lerp(0.32, 0.55, i / 10), y, 0.012));
+      }
+      void pts;
+    }
+    const tie = new THREE.LatheGeometry([new THREE.Vector2(bodyR(0.69) + 0.004, 0.69), new THREE.Vector2(bodyR(0.69) + 0.018, 0.69), new THREE.Vector2(bodyR(0.73) + 0.018, 0.73), new THREE.Vector2(bodyR(0.73) + 0.004, 0.73)], 72);
+    this.add(tie, strapM, inner);
+    const pocket = anchor(0, 0.6, 0.02);
+    inner.add(pocket);
+    const pk = this.add(new RoundedBoxGeometry(0.16, 0.1, 0.02, 2, 0.008), clay(stripe, { rough: 0.6, warm: 0.04 }), pocket);
+    void pk;
+  }
+  /** the little girl's hair bow, on top of the head to one side */
+  private bow(inner: THREE.Object3D, col: string) {
+    const m = clay(col, { rough: 0.5, sheen: 0.4, coat: 0.25, bump: 0.15, warm: 0.06 });
+    const a = anchor(-0.55, 1.4, 0.01);
+    inner.add(a);
+    const g = new THREE.Group();
+    g.rotation.z = 0.35;
+    a.add(g);
+    for (const s of [-1, 1]) {
+      const loop = this.add(new THREE.SphereGeometry(1, 24, 16), m, g);
+      loop.scale.set(0.085, 0.06, 0.035);
+      loop.position.set(s * 0.075, 0, 0.02);
+      loop.rotation.z = s * 0.35;
+    }
+    const knot = this.add(new THREE.SphereGeometry(0.035, 16, 12), m, g);
+    knot.position.z = 0.035;
+  }
+  /** a kid's cap: a dome over the crown and a short visor at the front */
+  private cap(inner: THREE.Object3D, col: string) {
+    const m = clay(col, { rough: 0.55, sheen: 0.4, bump: 0.3, warm: 0.05 });
+    const dome = this.add(new THREE.SphereGeometry(RT + 0.022, 40, 16, 0, Math.PI * 2, 0, 0.95), m, inner);
+    dome.position.y = YT;
+    const visor = this.add(new RoundedBoxGeometry(0.3, 0.022, 0.2, 2, 0.01), m, inner);
+    visor.position.set(0, YT + (RT + 0.02) * Math.cos(0.95) - 0.005, 0.27);
+    visor.rotation.x = 0.12;
+  }
+
+  /** where a mitt is in the world (call after draw/place; the matrices are updated here) */
+  hand(side: 'L' | 'R', out = new THREE.Vector3()) {
+    this.root.updateMatrixWorld(true);
+    return this.arm[side].mitt.getWorldPosition(out);
+  }
+
   // ------------------------------------------------ placing and posing
   /** feet at (x, y, z), turned yaw radians (0 faces +z) */
   place(x: number, y: number, z: number, yaw = 0) {
@@ -801,11 +928,13 @@ export class BeanActor {
     const swing = walk !== undefined ? Math.sin(walk * Math.PI * 2) : 0;
     for (const side of ['L', 'R'] as const) {
       // 'point' and 'wave' use the pointing hand; the other arm rests
-      const pick = (P: { R: ArmAngles; L: ArmAngles }, name: BeanArms) => (name === 'point' || name === 'wave' ? (side === hand ? P.R : P.L) : P[side]);
+      const pick = (P: { R: ArmAngles; L: ArmAngles }, name: BeanArms) => (name === 'point' || name === 'wave' || name === 'hold' ? (side === hand ? P.R : P.L) : P[side]);
       const a = pick(armsA, p.armsFrom ?? p.arms ?? 'down');
       const b = pick(armsB, p.arms ?? 'down');
       let [ab, fw, tw, el] = a.map((v, i) => lerp(v, b[i], ak)) as ArmAngles;
       if ((p.arms ?? 'down') === 'wave' && side === hand) el += 0.45 * Math.sin((p.phase ?? 0) * Math.PI * 2);
+      // drumming: the two arms beat in turn
+      if ((p.arms ?? 'down') === 'drum') fw += 0.35 * Math.sin((p.phase ?? 0) * Math.PI * 2 + (side === 'L' ? Math.PI : 0));
       if (walk !== undefined) fw += 0.45 * swing * (side === 'L' ? 1 : -1);
       const s = side === 'L' ? 1 : -1;
       const sh = this.arm[side].sh;
@@ -833,6 +962,36 @@ export class BeanActor {
 }
 
 // ---------------------------------------------------------------- helpers
+function canvasTex(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) {
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  draw(cv.getContext('2d')!);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+/** the bean's body as one lathe (for cheap far crowd beans that share it) */
+export function beanLathe() {
+  const prof: THREE.Vector2[] = [];
+  const N = 14;
+  for (let i = 0; i <= N; i++) {
+    const a = -Math.PI / 2 + (i / N) * (Math.PI / 2);
+    prof.push(new THREE.Vector2(Math.max(1e-4, RB * Math.cos(a)), YB + RBV * Math.sin(a)));
+  }
+  for (let i = 1; i < 8; i++) {
+    const y = lerp(YB, YT, i / 8);
+    prof.push(new THREE.Vector2(bodyR(y), y));
+  }
+  for (let i = 0; i <= N; i++) {
+    const a = (i / N) * (Math.PI / 2);
+    prof.push(new THREE.Vector2(Math.max(1e-4, RT * Math.cos(a)), YT + RT * Math.sin(a)));
+  }
+  return new THREE.LatheGeometry(prof, 40);
+}
+
 function shade(hex: string, k: number) {
   return '#' + new THREE.Color(hex).multiplyScalar(k).getHexString();
 }

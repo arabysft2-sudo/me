@@ -13,7 +13,7 @@ import { APRON, apron, Look, skyLight } from '../wing2/looks';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 interface Cam { pos: THREE.Vector3; tgt: THREE.Vector3; fov: number }
-const ROLES: BeanRole[] = ['pilot', 'mechanic', 'boss'];
+const ROLES: ("pilot" | "mechanic" | "boss")[] = ['pilot', 'mechanic', 'boss'];
 
 type Mode = 'studio' | 'hangar';
 
@@ -187,7 +187,7 @@ function sweep() {
 }
 
 // ---------------------------------------------------------------- the stills
-const LINE_X: Record<BeanRole, number> = { pilot: -0.78, mechanic: 0, boss: 0.78 };
+const LINE_X: Record<string, number> = { pilot: -0.78, mechanic: 0, boss: 0.78 };
 
 function lineup(st: Stage, t = 0, spin = false) {
   const turn = spin ? (t / 4) * Math.PI * 2 : 0;
