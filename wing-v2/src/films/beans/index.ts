@@ -76,7 +76,7 @@ class Stage {
       w.holes.forEach((h) => (h.visible = false));
     }
     this.cast = {} as Record<BeanRole, BeanActor>;
-    for (const r of ROLES) {
+    for (const r of Object.keys(BEAN_SPECS) as BeanRole[]) {
       const a = new BeanActor(BEAN_SPECS[r]);
       this.cast[r] = a;
       s.add(a.root, a.blob);
@@ -147,7 +147,7 @@ class Stage {
   }
 
   hideAll() {
-    for (const r of ROLES) this.cast[r].hide();
+    for (const r of Object.keys(this.cast) as BeanRole[]) this.cast[r].hide();
   }
 }
 
@@ -283,6 +283,23 @@ export const beanTurntable: FilmDef = {
   create: engine('studio', (st, t) => {
     lineup(st, t, true);
     st.shoot(LINE_CAM);
+  }),
+};
+// BeanCastSheet 720x1080, frames 0..N-1: every role in BEAN_SPECS alone on the studio sweep, 3/4 front, its resting
+// face (the order is CAST_SHEET); montage the frames into one labelled sheet with ImageMagick.
+export const CAST_SHEET: BeanRole[] = ['pilot', 'mechanic', 'boss', 'salesman', 'baker', 'grocer', 'girl', 'townA', 'townB', 'townC', 'townD', 'kidA', 'kidB', 'kidC'];
+export const beanCastSheet: FilmDef = {
+  id: 'BeanCastSheet',
+  duration: CAST_SHEET.length / 30,
+  words: [],
+  size: [720, 1080],
+  create: engine('studio', (st, _t, f) => {
+    const r = CAST_SHEET[Math.min(f, CAST_SHEET.length - 1)];
+    st.hideAll();
+    const smug = r === 'salesman';
+    st.put(r, V(0, 0, 0), 0.32, { expr: smug ? 'smug' : 'neutral', look: [0.15, 0.05], arms: smug ? 'hips' : 'down', blink: 0 });
+    const k = BEAN_SPECS[r].scale ?? 1;
+    st.shoot({ pos: V(0, 0.95 * k + 0.05, 6.2 * Math.max(k, 0.8)), tgt: V(0, 0.82 * k, 0), fov: 24 });
   }),
 };
 void APRON;

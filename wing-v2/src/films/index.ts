@@ -3,6 +3,6 @@ import { FilmDef } from '../types';
 import { wing2 } from './wing2';
 import { silence } from './silence';
 import { silenceStills } from './silence/stills';
-import { beanFaces, beanScene, beanStills, beanTurntable } from './beans';
+import { beanCastSheet, beanFaces, beanScene, beanStills, beanTurntable } from './beans';
 
-export const FILMS: FilmDef[] = [wing2, silence, silenceStills, beanStills, beanScene, beanFaces, beanTurntable];
+export const FILMS: FilmDef[] = [wing2, silence, silenceStills, beanStills, beanScene, beanFaces, beanTurntable, beanCastSheet];
