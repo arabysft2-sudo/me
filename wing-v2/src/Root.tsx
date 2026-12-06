@@ -11,10 +11,10 @@ export const RemotionRoot: React.FC = () => (
         key={f.id}
         id={f.id}
         component={FilmPlayer}
-        durationInFrames={Math.floor(f.duration * 30)}
+        durationInFrames={Math.max(1, Math.round(f.duration * 30))}
         fps={30}
-        width={1080}
-        height={1920}
+        width={f.size?.[0] ?? 1080}
+        height={f.size?.[1] ?? 1920}
         defaultProps={{ film: f.id, quality: 0, scale: 1, captions: true, audio: false } as FilmProps}
       />
     ))}

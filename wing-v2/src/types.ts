@@ -47,5 +47,7 @@ export interface FilmDef {
   captions?: Partial<CaptionStyle>;
   /** the narration under public/, e.g. 'mill/voice.wav' (played when the audio prop is on) */
   voice?: string;
+  /** the composition's size in px (default 1080 x 1920, 9:16) */
+  size?: [number, number];
   create(canvas: HTMLCanvasElement, o: { width: number; height: number; scale: number }): FilmEngine | Promise<FilmEngine>;
 }
