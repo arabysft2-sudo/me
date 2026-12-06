@@ -23,7 +23,7 @@ export const ROOST_HOUSE_Z = -9.5; // the rooster's house (right side)
 export const ROOSTER = V(3.74, 4.43, -9.5); // on the parapet
 export const PILE = V(-1.0, 0, 3.0); // the money pile
 export const WIN_HOUSE_Z = -15; // the house the truck stops under (left side)
-export const WIN_TARGET = V(-3.62, 2.75, -15); // its upstairs window centre (on the street face)
+export const WIN_TARGET = V(-3.62, 3.9, -15); // its upstairs window centre (on the street face)
 export const YARD = V(60, 0, 0);
 export const WH_DOOR = V(60, 0, -4); // the warehouse door's centre on the ground (door faces +z)
 export const ROOM = V(-60, 0, 0);
@@ -157,7 +157,7 @@ export function makeJar() {
   cork.position.y = 0.255;
   cork.castShadow = true;
   g.add(cork);
-  const lab = new THREE.Mesh(new THREE.CylinderGeometry(0.0915, 0.0915, 0.085, 32, 1, true, -1.3, 2.6), new THREE.MeshStandardMaterial({ map: labelTex(), roughness: 0.8, side: THREE.DoubleSide }));
+  const lab = new THREE.Mesh(new THREE.CylinderGeometry(0.0915, 0.0915, 0.085, 32, 1, true, -0.85, 1.7), new THREE.MeshStandardMaterial({ map: labelTex(), roughness: 0.8, side: THREE.DoubleSide }));
   lab.position.y = 0.105;
   g.add(lab);
   g.userData.cork = cork;
@@ -214,6 +214,8 @@ export interface Town {
   pile: THREE.Group;
   bunting: THREE.Group;
   signs: THREE.Group;
+  town1Only: THREE.Group;
+  town2Group: THREE.Group;
 }
 
 function buildHouse(parent: THREE.Group, side: number, z: number, wid: number, h: number, i: number, r: () => number, houses: House[], win: THREE.Material, special?: 'bakery' | 'grocer' | 'roost' | 'win') {
@@ -284,17 +286,42 @@ export function buildTown(scene: THREE.Scene): Town {
   const group = new THREE.Group();
   scene.add(group);
   const r = rng(91);
+  const town1Only = new THREE.Group();
+  group.add(town1Only);
+  const town2Group = new THREE.Group();
+  town2Group.visible = false;
+  group.add(town2Group);
+
   // the street: cobbles between raised pavements, the far end open to the sky
-  ground(5.2, 160, paint('cobbles', { base: '#c9b394', grime: 0 }), group, 0, 0, -30);
+  ground(5.2, 160, paint('cobbles', { base: '#c9b394', grime: 0 }), town1Only, 0, 0, -30);
   const pav = paint('slabs', { base: '#e5d6bc', grime: 0 });
   for (const s of [-1, 1]) {
     const pg = new THREE.BoxGeometry(1.0, 0.14, 160);
-    const m = mesh(pg, pav, group, s * 3.1, 0.07, -30, false);
+    const m = mesh(pg, pav, town1Only, s * 3.1, 0.07, -30, false);
     void m;
-    box(0.1, 0.15, 160, flat('#cdbb9c', 0.9), group, s * 2.6, 0.075, -30, false);
+    box(0.1, 0.15, 160, flat('#cdbb9c', 0.9), town1Only, s * 2.6, 0.075, -30, false);
   }
   // beyond the end of the street: a low ochre hill line so the sky meets land
-  ground(600, 700, flat('#e3c58e', 1), group, 0, -0.02, -100);
+  ground(600, 700, flat('#e3c58e', 1), town1Only, 0, -0.02, -100);
+
+  // Town 2 (coastal boardwalk + sea + domes + lighthouse for Bible 18.8 B)
+  ground(5.2, 160, paint('wood', { base: '#c98a52', grime: 0 }), town2Group, 0, 0.005, -30);
+  const sand = flat('#eed49b', 0.95);
+  for (const s of [-1, 1]) {
+    box(1.0, 0.14, 160, sand, town2Group, s * 3.1, 0.07, -30, false);
+    box(0.1, 0.16, 160, flat('#ffffff', 0.8), town2Group, s * 2.6, 0.08, -30, false);
+  }
+  ground(600, 700, flat('#1f88b8', 0.35, 0.1), town2Group, 0, -0.02, -100);
+  // Lighthouse landmark at the harbor end
+  const lhX = -1.6, lhZ = -44;
+  const lhWhite = flat('#fbf6ec', 0.7);
+  const lhRed = flat('#d83b2d', 0.7);
+  mesh(new THREE.CylinderGeometry(1.1, 1.45, 3.2, 20), lhWhite, town2Group, lhX, 1.6, lhZ);
+  mesh(new THREE.CylinderGeometry(0.95, 1.1, 2.8, 20), lhRed, town2Group, lhX, 4.6, lhZ);
+  mesh(new THREE.CylinderGeometry(0.8, 0.95, 2.8, 20), lhWhite, town2Group, lhX, 7.4, lhZ);
+  mesh(new THREE.CylinderGeometry(0.75, 0.8, 1.4, 20), lhRed, town2Group, lhX, 9.5, lhZ);
+  mesh(new THREE.CylinderGeometry(0.72, 0.72, 1.1, 16), flat('#ffe88a', 0.2, 0, '#ffd45a', 1.4), town2Group, lhX, 10.75, lhZ, false);
+  mesh(new THREE.ConeGeometry(0.95, 1.3, 20), lhRed, town2Group, lhX, 11.95, lhZ);
   const winMat = new THREE.MeshStandardMaterial({ color: '#3a6ea8', roughness: 0.15, metalness: 0.2, emissive: '#ffc070', emissiveIntensity: 0 });
   const winTarget = new THREE.MeshStandardMaterial({ color: '#3a6ea8', roughness: 0.15, metalness: 0.2, emissive: '#ffd080', emissiveIntensity: 0 });
   const houses: House[] = [];
@@ -315,9 +342,15 @@ export function buildTown(scene: THREE.Scene): Town {
       }
       if (side < 0 && Math.abs(zc - WIN_HOUSE_Z) < wid / 2) {
         special = 'win';
-        h = 4.7;
+        h = 5.6;
       }
       const hg = buildHouse(group, side, zc, wid, h, i++, r, houses, winMat, special);
+      if (i % 2 === 1) {
+        const domeCol = PAL_B[(i * 3) % PAL_B.length];
+        const dome = mesh(new THREE.SphereGeometry(wid * 0.34, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), flat(domeCol, 0.65), town2Group, side * (HALF_W + 1.8), h + 0.05, zc);
+        dome.scale.y = 0.85;
+        mesh(new THREE.SphereGeometry(0.16, 12, 8), flat('#f4c430', 0.3, 0.6), town2Group, side * (HALF_W + 1.8), h + wid * 0.34 * 0.85 + 0.14, zc);
+      }
       z -= wid + 0.04;
     }
   }
@@ -580,7 +613,7 @@ export function buildTown(scene: THREE.Scene): Town {
   }
   pile.visible = false;
 
-  return { group, houses, windows: winMat, winTarget, ovenFire, ovenGlow, ovenLight, cart, cartCrate, heroJar, priceSign, counter, counterTex, pile, bunting, signs };
+  return { group, houses, windows: winMat, winTarget, ovenFire, ovenGlow, ovenLight, cart, cartCrate, heroJar, priceSign, counter, counterTex, pile, bunting, signs, town1Only, town2Group };
 }
 
 // ---------------------------------------------------------------- the rooster (a clay toy, not a bean)
@@ -633,34 +666,69 @@ export function buildRooster(scene: THREE.Scene): Rooster {
   return { group: g, head, beakTop, beakBot, lids };
 }
 
-// ---------------------------------------------------------------- the ant (S16)
-export interface Ant { group: THREE.Group; legs: THREE.Mesh[] }
+// ---------------------------------------------------------------- the ant (S16, Bible 18.4.6 articulated anatomy)
+export interface Ant { group: THREE.Group; legs: THREE.Group[]; antennae: THREE.Group[] }
 export function buildAnt(scene: THREE.Scene): Ant {
   const g = new THREE.Group();
   scene.add(g);
-  const m = new THREE.MeshPhysicalMaterial({ color: '#2a1610', roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.2 });
-  const s = 1;
-  const a = mesh(new THREE.SphereGeometry(0.026 * s, 16, 12), m, g, 0, 0.032, -0.04);
-  a.scale.set(1, 0.85, 1.35);
-  mesh(new THREE.SphereGeometry(0.014 * s, 12, 10), m, g, 0, 0.034, -0.002);
-  const h = mesh(new THREE.SphereGeometry(0.018 * s, 14, 10), m, g, 0, 0.036, 0.028);
-  h.scale.set(1, 0.9, 1.1);
-  const eye = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+  const m = new THREE.MeshPhysicalMaterial({ color: '#381c12', roughness: 0.28, clearcoat: 0.85, clearcoatRoughness: 0.18 });
+  const mDark = new THREE.MeshPhysicalMaterial({ color: '#200e08', roughness: 0.35, clearcoat: 0.7 });
+  // Segmented gaster (abdomen)
+  const g1 = mesh(new THREE.SphereGeometry(0.024, 16, 12), m, g, 0, 0.034, -0.036);
+  g1.scale.set(1.0, 0.9, 1.15);
+  const g2 = mesh(new THREE.SphereGeometry(0.021, 14, 10), mDark, g, 0, 0.032, -0.052);
+  g2.scale.set(0.95, 0.85, 1.1);
+  const g3 = mesh(new THREE.ConeGeometry(0.014, 0.022, 12), m, g, 0, 0.03, -0.068);
+  g3.rotation.x = -Math.PI / 2;
+  // Petiole waist + sculpted thorax
+  mesh(new THREE.SphereGeometry(0.007, 10, 8), mDark, g, 0, 0.032, -0.016);
+  const thx = mesh(new THREE.SphereGeometry(0.015, 14, 12), m, g, 0, 0.036, 0.0);
+  thx.scale.set(0.85, 0.9, 1.35);
+  // Head + mandibles + eyes with glint
+  const hd = mesh(new THREE.SphereGeometry(0.017, 16, 12), m, g, 0, 0.038, 0.029);
+  hd.scale.set(1.05, 0.92, 1.05);
+  const eyeM = new THREE.MeshPhysicalMaterial({ color: '#140c0a', roughness: 0.1, clearcoat: 1.0 });
+  const glintM = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+  const antennae: THREE.Group[] = [];
   for (const sd of [-1, 1]) {
-    mesh(new THREE.SphereGeometry(0.0055, 8, 6), eye, g, sd * 0.011, 0.043, 0.04);
-    const ant = mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 0.035, 5), m, g, sd * 0.008, 0.06, 0.045);
-    ant.rotation.set(0.7, 0, sd * 0.5);
+    // Compound eye + white glint
+    mesh(new THREE.SphereGeometry(0.0052, 10, 8), eyeM, g, sd * 0.013, 0.043, 0.036);
+    mesh(new THREE.SphereGeometry(0.0018, 6, 6), glintM, g, sd * 0.0145, 0.045, 0.0405);
+    // Mandible
+    const mand = mesh(new THREE.ConeGeometry(0.0035, 0.012, 8), mDark, g, sd * 0.006, 0.031, 0.046);
+    mand.rotation.set(Math.PI / 2, 0, -sd * 0.35);
+    // Elbowed 2-segment antenna
+    const antG = new THREE.Group();
+    antG.position.set(sd * 0.006, 0.046, 0.04);
+    g.add(antG);
+    const scape = mesh(new THREE.CylinderGeometry(0.0014, 0.0016, 0.022, 6), mDark, antG, sd * 0.005, 0.009, 0.007);
+    scape.rotation.set(0.65, 0, -sd * 0.45);
+    const funic = mesh(new THREE.CylinderGeometry(0.001, 0.0014, 0.024, 6), m, antG, sd * 0.012, 0.014, 0.022);
+    funic.rotation.set(1.25, 0, -sd * 0.25);
+    antennae.push(antG);
   }
-  const legs: THREE.Mesh[] = [];
+  // 6 articulated 3-segment legs (femur, tibia, tarsus)
+  const legs: THREE.Group[] = [];
   for (let k = 0; k < 6; k++) {
     const sd = k % 2 ? 1 : -1;
-    const z = -0.012 + Math.floor(k / 2) * 0.012;
-    const lg = mesh(new THREE.CylinderGeometry(0.0018, 0.0018, 0.05, 5), m, g, sd * 0.02, 0.02, z);
-    lg.rotation.z = sd * 1.0;
+    const row = Math.floor(k / 2); // 0=back, 1=mid, 2=front
+    const z = -0.008 + row * 0.009;
+    const lg = new THREE.Group();
+    lg.position.set(sd * 0.01, 0.03, z);
+    g.add(lg);
+    // Femur (up and out)
+    const femur = mesh(new THREE.CylinderGeometry(0.0018, 0.002, 0.022, 6), mDark, lg, sd * 0.009, 0.006, 0);
+    femur.rotation.z = -sd * 1.05;
+    // Tibia (down and out)
+    const tibia = mesh(new THREE.CylinderGeometry(0.0014, 0.0017, 0.024, 6), m, lg, sd * 0.021, -0.005, 0);
+    tibia.rotation.z = sd * 0.35;
+    // Tarsus (foot tip on ground)
+    const tarsus = mesh(new THREE.CylinderGeometry(0.001, 0.0013, 0.014, 6), mDark, lg, sd * 0.027, -0.02, 0.003);
+    tarsus.rotation.set(0.4, 0, sd * 0.8);
     legs.push(lg);
   }
   g.visible = false;
-  return { group: g, legs };
+  return { group: g, legs, antennae };
 }
 
 // ---------------------------------------------------------------- the warehouse yard and the truck

@@ -76,13 +76,13 @@ const DAYL: Look = {
 };
 const day = (cx: number, cz: number, half = 8): Look => ({ ...DAYL, shadow: [cx, cz, half] });
 const NIGHTL: Look = {
-  hemiSky: '#6a7ce0', hemiGround: '#3a3060', hemi: 1.0, envKind: 'night', env: 1.0,
-  key: 2.2, keyColor: '#b4c2ff', keyDir: MOON_DIR,
-  fog: '#2e3c8e', fogDensity: 0.012, clear: '#2e3c8e', tint: [1, 1, 1],
-  ink: 0.7, bloom: 0.45, bloomThreshold: 0.9,
-  grade: { exposure: 1.25, lift: 0.07, gain: 1.0, sat: 1.25, contrast: 1.02, gamma: 0.88, liftTint: [0.85, 0.85, 1.15] },
+  hemiSky: '#8296f5', hemiGround: '#4a3d72', hemi: 1.38, envKind: 'night', env: 1.2,
+  key: 2.85, keyColor: '#c0ceff', keyDir: MOON_DIR,
+  fog: '#35459e', fogDensity: 0.01, clear: '#35459e', tint: [1, 1, 1],
+  ink: 0.68, bloom: 0.48, bloomThreshold: 0.88,
+  grade: { exposure: 1.38, lift: 0.095, gain: 1.05, sat: 1.22, contrast: 1.0, gamma: 0.85, liftTint: [0.88, 0.88, 1.15] },
   shadow: [0, 0, 10],
-  sky: { top: '#13226e', horizon: '#4a5ec0', bottom: '#2e3c8e', clouds: 0.25, cloudCol: '#3a4aa0', stars: 1, moon: 1, bands: 0.3 },
+  sky: { top: '#1b2e8a', horizon: '#5a72dc', bottom: '#35459e', clouds: 0.28, cloudCol: '#4a5cb8', stars: 1, moon: 1, bands: 0.3 },
   lamp: 1,
 };
 const night = (cx: number, cz: number, half = 8): Look => ({ ...NIGHTL, shadow: [cx, cz, half] });
@@ -102,6 +102,13 @@ const SUNRISEL: Look = {
   ...DAWNL, keyColor: '#ffb070', key: 2.4, keyDir: V(0.05, 0.25, -1).normalize(), fog: '#f6c090', clear: '#f6c090',
   grade: { exposure: 1.05, lift: 0.05, gain: 1.0, sat: 1.2, contrast: 1.04, warm: 0.03 },
   sky: { top: '#4a70d0', horizon: '#ffb070', bottom: '#f6c090', clouds: 0.4, cloudCol: '#ffd0a0', stars: 0, moon: 0, bands: 0 },
+};
+const SUNSET2L: Look = {
+  ...DAYL, hemiSky: '#f0b890', hemiGround: '#784c38', hemi: 0.95, key: 2.3, keyColor: '#ffc278',
+  keyDir: V(0.35, 0.42, -0.84).normalize(), fog: '#d89068', fogDensity: 0.006, clear: '#d89068',
+  grade: { exposure: 0.88, lift: 0.03, gain: 0.96, sat: 1.26, contrast: 1.06, warm: 0.05 },
+  shadow: [0, 2, 10],
+  sky: { top: '#142458', horizon: '#e87842', bottom: '#f5a862', clouds: 0.45, cloudCol: '#ffc088', stars: 0, moon: 0, bands: 0 },
 };
 
 // ---------------------------------------------------------------- the cast
@@ -194,8 +201,8 @@ function shots(): Shot[] {
       id: '03 push-in: empty jars marked هدوء',
       a: W.jars, b: W.jarW, look: day(0.5, 0.5, 4), set: 'town', aperture: 0.06,
       cam: (t) => {
-        const j = CART.clone().add(V(-0.4, CART_TOP + 0.13, -0.12 + 0.0925));
-        return { pos: mv(t, W.jars, W.calm + 0.1, V(-0.05, 1.62, 2.55), V(-0.1, 1.16, 1.12), easeInOutSine), tgt: mv(t, W.jars, W.calm + 0.1, V(0.25, 1.2, 0.2), j), fov: 34 };
+        const j = CART.clone().add(V(-0.4, CART_TOP + 0.02, -0.12 + 0.0925));
+        return { pos: mv(t, W.jars, W.calm + 0.1, V(-0.05, 1.52, 2.55), V(-0.1, 1.06, 1.12), easeInOutSine), tgt: mv(t, W.jars, W.calm + 0.1, V(0.25, 1.04, 0.2), j), fov: 34 };
       },
       act: (t, f) => {
         f.put('salesman', SALES_BEHIND, 0, { expr: 'smug', arms: 'hips', look: [0, 0] });
@@ -204,7 +211,7 @@ function shots(): Shot[] {
     {
       id: '04 macro: 10 جنيه',
       a: W.jarW, b: W.laugh, look: day(0.8, 0.8, 3), set: 'town', aperture: 0.04,
-      cam: (t) => ({ pos: mv(t, W.jarW, W.laugh, V(0.86, 1.32, 2.45), V(0.9, 1.3, 2.15)), tgt: V(1.0, 1.14, 0.88), fov: 30 }),
+      cam: (t) => ({ pos: mv(t, W.jarW, W.laugh, V(0.86, 1.24, 2.45), V(0.9, 1.22, 2.15)), tgt: V(1.0, 0.96, 0.88), fov: 32 }),
       act: (t, f) => f.put('salesman', SALES_BEHIND, 0, { expr: 'smug', arms: 'hips' }),
     },
     {
@@ -311,7 +318,7 @@ function shots(): Shot[] {
       a: W.even, b: W.nextDay, look: day(3, -9, 5), set: 'town',
       cam: (t) => {
         const k = easeInOutCubic(remap(t, W.even, W.roof + 0.25));
-        return { pos: V(lerp(1.1, 1.35, k), lerp(1.3, 4.85, k), lerp(-5.8, -6.5, k)), tgt: V(lerp(3.5, ROOSTER.x, k), lerp(1.8, ROOSTER.y + 0.42, k), ROOSTER.z), fov: 44 };
+        return { pos: V(lerp(1.2, 2.05, k), lerp(1.4, 4.92, k), lerp(-6.0, -8.35, k)), tgt: V(lerp(3.5, ROOSTER.x, k), lerp(1.8, ROOSTER.y + 0.36, k), ROOSTER.z), fov: lerp(44, 32, k) };
       },
       act: (t, f) => {
         const q = smoothstep(W.roosterQ, W.roosterQ + 0.12, t);
@@ -349,7 +356,7 @@ function shots(): Shot[] {
       cam: (t) => {
         const k = easeInOutCubic(remap(t, W.soThat, W.ant + 0.15));
         const a = f0().antPos(t);
-        return { pos: V(lerp(0.75, a.x + 0.06, k), lerp(1.55, 0.085, k), lerp(5.2, a.z + 0.24, k)), tgt: V(lerp(0.4, a.x, k), lerp(0.25, 0.03, k), lerp(2.8, a.z, k)), fov: lerp(44, 34, k) };
+        return { pos: V(lerp(0.75, a.x + 0.06, k), lerp(1.55, 0.11, k), lerp(5.2, a.z + 0.34, k)), tgt: V(lerp(0.4, a.x - 0.01, k), lerp(0.25, 0.035, k), lerp(2.8, a.z, k)), fov: lerp(44, 34, k) };
       },
       act: (t, f) => {
         f.quietTown(t);
@@ -404,7 +411,8 @@ function shots(): Shot[] {
       act: (t, f) => {
         const z = lerp(WH_DOOR.z - 6.5, WH_DOOR.z + 4.5, easeInOutSine(remap(t, W.found - 0.2, W.full + 0.4)));
         f.truckAt(V(WH_DOOR.x, 0, z), 0, t, (t - W.found) * 3, 0.4);
-        f.yard.inLight.intensity = 9;
+        f.yard.inLight.intensity = 12;
+        f.fillAt(V(WH_DOOR.x - 1.5, 3.0, WH_DOOR.z + 5.0), 10, '#ffd89a');
       },
     },
     {
@@ -418,7 +426,8 @@ function shots(): Shot[] {
       },
       act: (t, f) => {
         f.truckAt(V(WH_DOOR.x, 0, WH_DOOR.z + 4.5), 0, t, 0, 1, true);
-        f.yard.inLight.intensity = 9;
+        f.yard.inLight.intensity = 12;
+        f.fillAt(V(WH_DOOR.x + 2.4, 3.2, WH_DOOR.z + 4.5), 11, '#ffd89a');
       },
     },
     {
@@ -436,15 +445,16 @@ function shots(): Shot[] {
         const p = f.truckTrack(t);
         const moving = t < W.stops + 0.3;
         f.truckAt(p, Math.PI, t, f.truckRoll(t), 1, !moving || t > W.houses);
-        f.town.winTarget.emissiveIntensity = t > W.winW ? 1.8 : 0;
+        f.town.winTarget.emissiveIntensity = t > W.winW ? 2.2 : 0;
+        f.fillAt(p.clone().add(V(2.5, 3.2, 3.5)), 6.5, '#ffd89a');
       },
     },
     {
       id: '24 push-in macro: he never sold silence',
       a: W.idea, b: W.he, look: day(0.6, 0.8, 3), set: 'town', aperture: 0.08,
       cam: (t) => {
-        const j = HERO().add(V(0, 0.12, 0));
-        return { pos: mv(t, W.idea, W.he, j.clone().add(V(0.06, 0.12, 1.05)), j.clone().add(V(0.02, 0.03, 0.48)), easeInOutSine), tgt: j, fov: 30 };
+        const j = HERO().add(V(0, 0.02, 0));
+        return { pos: mv(t, W.idea, W.he, j.clone().add(V(0.06, 0.14, 1.05)), j.clone().add(V(0.02, 0.05, 0.50)), easeInOutSine), tgt: j, fov: 30 };
       },
       act: (t, f) => f.put('salesman', SALES_BEHIND, 0, { expr: 'neutral', arms: 'hips' }),
     },
@@ -454,7 +464,7 @@ function shots(): Shot[] {
       cam: (t) => {
         const k = easeOutCubic(remap(t, W.he, W.sells));
         const h = f0().truckBed();
-        return { pos: V(lerp(1.45, 1.35, k), lerp(0.7, 0.9, k), h.z + 0.55), tgt: V(h.x, lerp(1.5, 2.15, k), h.z), fov: 50 };
+        return { pos: V(lerp(1.55, 1.45, k), lerp(1.3, 1.45, k), h.z + 0.85), tgt: V(h.x, lerp(1.55, 2.0, k), h.z), fov: 50 };
       },
       act: (t, f) => {
         const p = f.truckTrack(W.idea);
@@ -462,18 +472,19 @@ function shots(): Shot[] {
         f.town.winTarget.emissiveIntensity = 1.8;
         const h = f.truckBed();
         f.put('salesman', h, yawTo(h, V(1.4, 0, h.z + 0.55)) - 0.3, { expr: 'happy', mouth: 'grin', arms: 'drum', phase: t * 4, bob: 0.03 * Math.abs(Math.sin(t * 12.5)), look: [-0.2, 0.15] });
-        f.fillAt(h.clone().add(V(1.2, 2.2, 0.8)), 7, '#ffd9a0');
+        f.fillAt(h.clone().add(V(1.8, 2.5, 1.8)), 9, '#ffe2ad');
       },
     },
     {
       id: '26 ots: and sells you the cure in the morning',
       a: W.sells, b: W.jarE, look: day(0.4, 0.6, 4), set: 'town',
-      cam: (t) => ({ pos: mv(t, W.sells, W.jarE, V(0.6, 1.9, 4.5), V(0.68, 1.85, 4.1), easeInOutSine), tgt: headOf('salesman', SALES_BEHIND).add(V(-0.15, -0.3, 0)), fov: 40 }),
+      cam: (t) => ({ pos: mv(t, W.sells, W.jarE, V(2.45, 1.88, 4.35), V(2.35, 1.84, 3.95), easeInOutSine), tgt: headOf('salesman', SALES_BEHIND).add(V(-0.22, -0.22, 0)), fov: 42 }),
       act: (t, f) => {
         const k = smoothstep(W.sells, W.sells + 0.35, t);
-        f.put('salesman', SALES_BEHIND, yawTo(SALES_BEHIND, V(0.85, 0, 2.1)), { expr: 'happy', arms: 'hold', armsFrom: 'down', armsK: k, hand: 'R', look: [0.1, 0.1] });
+        const cust = V(0.85, 0, 2.35);
+        f.put('salesman', SALES_BEHIND, yawTo(SALES_BEHIND, cust), { expr: 'happy', arms: 'hold', armsFrom: 'down', armsK: k, hand: 'R', look: [0.1, 0.1] });
         f.jarInHand('salesman', 'R', 1);
-        f.put('townD', V(0.85, 0, 2.1), yawTo(V(0.85, 0, 2.1), SALES_BEHIND), { expr: 'worried', arms: 'point', hand: 'L', squash: 0.97, lean: 0.06 });
+        f.put('townD', cust, yawTo(cust, SALES_BEHIND), { expr: 'worried', arms: 'point', hand: 'L', squash: 0.97, lean: 0.06 });
       },
     },
     {
@@ -494,7 +505,7 @@ function shots(): Shot[] {
       cam: (t) => {
         const g = f0().girlRun(t);
         const k = smoothstep(W.told - 0.3, W.told + 0.2, t);
-        return { pos: V(lerp(-0.15, 0.9, k), lerp(0.75, 1.05, k), lerp(g.z + 2.3, -0.2, k)), tgt: V(lerp(g.x, -1.2, k), lerp(0.55, 0.95, k), lerp(g.z, -1.55, k)), fov: lerp(50, 44, k) };
+        return { pos: V(lerp(0.1, 0.95, k), lerp(0.9, 1.1, k), lerp(g.z + 2.7, -0.1, k)), tgt: V(lerp(g.x, -1.2, k), lerp(0.6, 0.95, k), lerp(g.z, -1.55, k)), fov: lerp(48, 44, k) };
       },
       act: (t, f) => {
         const g = f.girlRun(t);
@@ -540,7 +551,7 @@ function shots(): Shot[] {
     },
     {
       id: '31 crane down: a week later, another town',
-      a: W.after, b: W.every2, dissolve: true, look: day(0, 2, 10), set: 'town',
+      a: W.after, b: W.every2, dissolve: true, look: SUNSET2L, set: 'town',
       cam: (t) => {
         const k = easeInOutSine(remap(t, W.after - D, W.every2));
         return { pos: V(lerp(0.2, 0.55, k), lerp(7.5, 3.2, k), lerp(16, 13.2, k)), tgt: V(0, lerp(0.6, 1.15, k), -5), fov: 46 };
@@ -552,7 +563,7 @@ function shots(): Shot[] {
     },
     {
       id: '32 push-in (loop): another town, the same man appears with empty jars',
-      a: W.every2, b: W.end2, look: day(0, 2, 10), set: 'town', hand: 0,
+      a: W.every2, b: W.end2, look: SUNSET2L, set: 'town', hand: 0,
       cam: (t) => {
         // arrives at the opening's first frame, at the opening's speed: the literal loop
         const sp = OPEN_CAM1.pos.clone().sub(OPEN_CAM0.pos).multiplyScalar(0.55 / W.appear);
@@ -641,12 +652,12 @@ function ringTexture() {
   cv.width = cv.height = 256;
   const c = cv.getContext('2d')!;
   c.lineCap = 'round';
-  for (const [w, col] of [[22, 'rgba(30,20,40,0.85)'], [11, 'rgba(255,255,255,1)']] as [number, string][]) {
+  for (const [w, col] of [[20, 'rgba(30,20,40,0.85)'], [10, 'rgba(255,255,255,1)']] as [number, string][]) {
     c.lineWidth = w;
     c.strokeStyle = col;
-    for (const [a0, a1] of [[-0.75, 0.75], [Math.PI - 0.75, Math.PI + 0.75]]) {
+    for (const [cx, a0, a1] of [[156, -0.52, 0.52], [100, Math.PI - 0.52, Math.PI + 0.52]] as [number, number, number][]) {
       c.beginPath();
-      c.arc(128, 128, 104, a0, a1);
+      c.arc(cx, 128, 86, a0, a1);
       c.stroke();
     }
   }
@@ -946,6 +957,8 @@ export class Film {
       h.shutters.color.set(h.shutterColors[this.pal]);
     }
     this.town.signs.visible = this.pal === 0;
+    this.town.town1Only.visible = this.pal === 0;
+    this.town.town2Group.visible = this.pal === 1;
   }
   openingCrowd(t0: number, town: number, far = false) {
     // town 1's last shot runs its clock back a whole film, so its last frame moves like the opening's first (the loop)
@@ -953,7 +966,7 @@ export class Film {
     OPEN_PPL.forEach(([w, p, yaw], i) => {
       const k = shoutK(t, i * 1.7);
       this.put(w, p, yaw, { expr: 'angry', talk: k, mouth: 'o', arms: i % 2 ? 'point' : i === 2 ? 'up' : 'hips', hand: 'R', lean: 0.1, bob: 0.02 * Math.abs(Math.sin(t * 9 + i)) });
-      this.rings(this.mouthOf(w), t, 0.5, (far ? 0.6 : 0.5) * S(w), i);
+      if (i < 3) this.rings(this.mouthOf(w), t, 0.5, (far ? 0.42 : 0.36) * S(w), i);
       if (i === 0 || i === 3) this.steam(headOf(w, p).add(V(0, 0.42 * S(w), 0)), t, -10);
     });
     this.put('grocer', GROCER, -0.9, { expr: 'angry', talk: shoutK(t, 3), mouth: 'o', arms: 'hips' });
@@ -971,19 +984,23 @@ export class Film {
     }
   }
   queue(t: number, short = false) {
-    // the full cast at the front, the cheap beans down to the end of the street
-    const line = (i: number) => V(-0.95 + 0.25 * Math.sin(i * 1.3), 0, CART.z + 0.6 - i * 1.15);
+    // salesman stands behind the cart facing the queue; queue lines up from cart front down the street
+    const salesP = CART.clone().add(V(0.0, 0, -0.58));
+    const line = (i: number) => i === 0
+      ? V(CART.x + 0.05, 0, CART.z + 1.25)
+      : V(-0.85 + 0.22 * Math.sin(i * 1.3), 0, CART.z + 0.7 - (i - 1) * 1.1);
     const front: Who[] = ['baker', 'townA', 'kidC', 'townB', 'grocer', 'townC', 'kidA', 'townD', 'kidB', 'girl'];
     front.forEach((w, i) => {
       const p = line(i);
-      this.put(w, p, 0.25 + 0.1 * Math.sin(i), { expr: i % 3 === 0 ? 'happy' : 'neutral', look: [0.3, 0.1], arms: i === 0 ? 'point' : 'down', hand: 'L' });
+      const tgt = i === 0 ? salesP : CART;
+      this.put(w, p, yawTo(p, tgt), { expr: i % 3 === 0 ? 'happy' : 'neutral', look: [0.1, 0.1], arms: i === 0 ? 'point' : 'down', hand: 'L' });
     });
     if (!short)
       this.extras.forEach((e, i) => {
         const p = line(i + front.length);
-        e.place(p, 0.15 * Math.sin(i * 2.7), 0.01 * Math.sin(t * 2 + i));
+        e.place(p, yawTo(p, CART) * 0.4, 0.01 * Math.sin(t * 2 + i));
       });
-    this.put('salesman', SALES_BEHIND, 0.3, { expr: 'happy', arms: 'hold', hand: 'R' });
+    this.put('salesman', salesP, yawTo(salesP, line(0)), { expr: 'happy', arms: 'hold', hand: 'R' });
     this.jarInHand('salesman', 'R', 1);
     if (!short) this.counterShow(0, -1);
   }
@@ -1014,11 +1031,16 @@ export class Film {
     a.group.visible = true;
     a.group.position.copy(this.antPos(t));
     a.group.rotation.y = -Math.PI / 2;
+    // Alternating tripod gait: group A (0, 3, 4) vs group B (1, 2, 5)
     a.legs.forEach((l, i) => {
-      const sd = i % 2 ? 1 : -1;
-      l.rotation.set(0.5 * Math.sin(t * 22 + i * 2.1), 0, sd * 1.0);
+      const tripod = (i === 0 || i === 3 || i === 4) ? 0 : Math.PI;
+      const ph = t * 24 + tripod;
+      l.rotation.set(0.35 * Math.sin(ph), 0.25 * Math.cos(ph), 0);
     });
-    a.group.position.y = 0.002 + 0.002 * Math.abs(Math.sin(t * 22));
+    a.antennae.forEach((antG, i) => {
+      antG.rotation.set(0.18 * Math.sin(t * 15 + i * 1.4), 0.14 * Math.cos(t * 11 + i), 0);
+    });
+    a.group.position.y = 0.002 + 0.0025 * Math.abs(Math.sin(t * 24));
   }
   roosterPose(t: number, q: number) {
     const r = this.rooster;
