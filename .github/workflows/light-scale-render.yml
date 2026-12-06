@@ -1,0 +1,98 @@
+name: LightScale Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      frame_range:
+        description: 'Test only: frame range START-END (e.g. 0-29). Leave empty for full 20-job matrix.'
+        required: false
+        default: ''
+      total_frames:
+        description: 'Total frames (1717 = floor(57.26 s x 30)); clamped to composition length'
+        required: false
+        default: '1717'
+      quality:
+        description: '0 = one subframe a frame; 1 = motion blur (slower)'
+        required: false
+        default: '0'
+
+permissions:
+  contents: read
+
+env:
+  PROGRAM_DIR: wing-v2
+
+jobs:
+  render-slice:
+    name: Render slice ${{ matrix.slice }}
+    if: ${{ inputs.frame_range == '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        slice: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: wing-v2/package-lock.json
+      - name: Install npm dependencies
+        working-directory: ${{ env.PROGRAM_DIR }}
+        run: npm install --no-audit --no-fund
+      - name: Install Remotion headless Chrome
+        working-directory: ${{ env.PROGRAM_DIR }}
+        run: npx remotion browser ensure
+      - name: Render frame slice
+        working-directory: ${{ env.PROGRAM_DIR }}
+        env:
+          REMOTION_TMP: ${{ runner.temp }}/remotion-tmp
+          TMPDIR: ${{ runner.temp }}/remotion-tmp
+        run: |
+          mkdir -p "$RUNNER_TEMP/remotion-tmp" frames
+          TOTAL=${{ inputs.total_frames }}
+          COMP=$(npx remotion compositions src/index.ts 2>/dev/null | awk '$1=="LightScale"{print $4}')
+          echo "Composition LightScale: ${COMP} frames"
+          if [[ "$COMP" =~ ^[0-9]+$ ]] && [ "$COMP" -lt "$TOTAL" ]; then TOTAL=$COMP; fi
+          PER=$(( (TOTAL + 19) / 20 ))
+          START=$(( ${{ matrix.slice }} * PER ))
+          END=$(( START + PER - 1 ))
+          if [ "$END" -ge "$TOTAL" ]; then END=$(( TOTAL - 1 )); fi
+          if [ "$START" -gt "$END" ]; then echo "Nothing to render in this slice"; mkdir -p frames; exit 0; fi
+          npx remotion render src/index.ts LightScale --frames=$START-$END --sequence --image-format=png \
+            --props='{"film":"LightScale","quality":${{ inputs.quality }},"scale":1,"captions":true,"audio":false}' \
+            --output=frames --gl=swangle --concurrency=2 --timeout=600000
+      - name: Upload frames artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: light-scale-frames-${{ matrix.slice }}
+          path: wing-v2/frames/
+          retention-days: 7
+
+  assemble:
+    name: Assemble MP4 + mix.wav
+    needs: render-slice
+    if: ${{ inputs.frame_range == '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: light-scale-frames-*
+          path: wing-v2/frames-all
+          merge-multiple: true
+      - name: Encode final MP4
+        working-directory: ${{ env.PROGRAM_DIR }}
+        run: |
+          mkdir -p out
+          ffmpeg -y -framerate 30 -i frames-all/element-%04d.png -i public/light-scale/mix.wav \
+            -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart \
+            out/light-scale_v1.mp4
+      - name: Upload video artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: light-scale-video-v1
+          path: wing-v2/out/light-scale_v1.mp4
+          retention-days: 14
