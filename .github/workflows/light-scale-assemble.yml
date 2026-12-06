@@ -28,8 +28,11 @@ jobs:
         working-directory: wing-v2
         run: |
           ls frames-all | head -3; ls frames-all | wc -l
-          mkdir -p out
-          ffmpeg -y -framerate 30 -pattern_type glob -i 'frames-all/*.png' -i public/light-scale/mix.wav \
+          mkdir -p out seq
+          # Remotion names frames with mixed digit widths; sort numerically and re-pad
+          ls frames-all/*.png | sort -t- -k3 -n | awk '{printf "ln -s \"$PWD/%s\" seq/f%05d.png\n", $0, NR-1}' | bash
+          ls seq | wc -l
+          ffmpeg -y -framerate 30 -i seq/f%05d.png -i public/light-scale/mix.wav \
             -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 192k -shortest -movflags +faststart \
             out/light-scale_v1.mp4
       - uses: actions/upload-artifact@v4
@@ -37,3 +40,5 @@ jobs:
           name: light-scale-video-v1
           path: wing-v2/out/light-scale_v1.mp4
           retention-days: 14
+
+# rev2: numeric frame order fix
