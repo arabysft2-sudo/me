@@ -1,0 +1,39 @@
+name: LightScale Assemble (reuse frames)
+
+on:
+  push:
+    branches: [light-scale-v1]
+    paths: ['.github/workflows/light-scale-assemble.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: light-scale-frames-*
+          path: wing-v2/frames-all
+          merge-multiple: true
+          run-id: 47667103941
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Encode final MP4
+        working-directory: wing-v2
+        run: |
+          ls frames-all | head -3; ls frames-all | wc -l
+          mkdir -p out
+          ffmpeg -y -framerate 30 -pattern_type glob -i 'frames-all/*.png' -i public/light-scale/mix.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 192k -shortest -movflags +faststart \
+            out/light-scale_v1.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: light-scale-video-v1
+          path: wing-v2/out/light-scale_v1.mp4
+          retention-days: 14
