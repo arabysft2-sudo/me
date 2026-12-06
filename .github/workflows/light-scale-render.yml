@@ -1,6 +1,9 @@
 name: LightScale Render
 
 on:
+  push:
+    branches: [light-scale-v1]
+    paths: ['.github/workflows/light-scale-render.yml', 'wing-v2/src/films/light-scale/**']
   workflow_dispatch:
     inputs:
       frame_range:
@@ -25,7 +28,7 @@ env:
 jobs:
   render-slice:
     name: Render slice ${{ matrix.slice }}
-    if: ${{ inputs.frame_range == '' }}
+    if: ${{ (inputs.frame_range || '') == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
@@ -52,7 +55,7 @@ jobs:
           TMPDIR: ${{ runner.temp }}/remotion-tmp
         run: |
           mkdir -p "$RUNNER_TEMP/remotion-tmp" frames
-          TOTAL=${{ inputs.total_frames }}
+          TOTAL=${{ inputs.total_frames || '1717' }}
           COMP=$(npx remotion compositions src/index.ts 2>/dev/null | awk '$1=="LightScale"{print $4}')
           echo "Composition LightScale: ${COMP} frames"
           if [[ "$COMP" =~ ^[0-9]+$ ]] && [ "$COMP" -lt "$TOTAL" ]; then TOTAL=$COMP; fi
@@ -62,7 +65,7 @@ jobs:
           if [ "$END" -ge "$TOTAL" ]; then END=$(( TOTAL - 1 )); fi
           if [ "$START" -gt "$END" ]; then echo "Nothing to render in this slice"; mkdir -p frames; exit 0; fi
           npx remotion render src/index.ts LightScale --frames=$START-$END --sequence --image-format=png \
-            --props='{"film":"LightScale","quality":${{ inputs.quality }},"scale":1,"captions":true,"audio":false}' \
+            --props='{"film":"LightScale","quality":${{ inputs.quality || '0' }},"scale":1,"captions":true,"audio":false}' \
             --output=frames --gl=swangle --concurrency=2 --timeout=600000
       - name: Upload frames artifact
         uses: actions/upload-artifact@v4
@@ -74,7 +77,7 @@ jobs:
   assemble:
     name: Assemble MP4 + mix.wav
     needs: render-slice
-    if: ${{ inputs.frame_range == '' }}
+    if: ${{ (inputs.frame_range || '') == '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
