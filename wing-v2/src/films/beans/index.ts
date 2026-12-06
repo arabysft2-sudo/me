@@ -24,6 +24,12 @@ class Stage {
   hemi = new THREE.HemisphereLight();
   key = new THREE.DirectionalLight('#ffffff', 1);
   fill = new THREE.DirectionalLight('#ffffff', 0);
+  /** the studio's rim (back right); in the hangar it stays off and the set's own light does the work */
+  rim = new THREE.DirectionalLight('#ffffff', 0);
+  /** light depth of field for close shots: the ink pass's aperture (0 = off) */
+  dof = 0;
+  /** ambient occlusion strength in the studio */
+  ao = 0.9;
   world: World | null = null;
   sky: Sky | null = null;
   backdrop: THREE.Mesh | null = null;
@@ -33,9 +39,11 @@ class Stage {
   constructor(canvas: HTMLCanvasElement, o: { width: number; height: number; scale: number }, readonly mode: Mode) {
     this.core = new Core(canvas, o);
     const s = this.scene;
-    s.add(this.hemi, this.key, this.key.target, this.fill, this.fill.target);
+    s.add(this.hemi, this.key, this.key.target, this.fill, this.fill.target, this.rim, this.rim.target);
     this.key.castShadow = true;
-    this.key.shadow.mapSize.set(2048, 2048);
+    // Bible §21.2: a 4096 shadow map, filtered soft (three r187 folded PCFSoft into PCF + radius)
+    this.key.shadow.mapSize.set(4096, 4096);
+    this.core.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.key.shadow.bias = -0.0004;
     this.key.shadow.normalBias = 0.02;
     this.key.shadow.camera.near = 1;
@@ -48,19 +56,27 @@ class Stage {
       s.add(this.backdrop);
       this.hemi.color.set('#fff3e2');
       this.hemi.groundColor.set('#d6bf9c');
-      this.hemi.intensity = 0.55;
+      this.hemi.intensity = 0.42;
       this.key.color.set('#fff0dc');
       this.key.intensity = 2.9;
       this.key.position.set(-3.2, 7, 6.5);
       this.key.target.position.set(0, 0.6, 0);
-      this.key.shadow.radius = 9;
+      this.key.shadow.radius = 14;
+      this.key.shadow.bias = -0.00025;
+      this.key.shadow.normalBias = 0.012;
       const sc = this.key.shadow.camera;
       sc.left = sc.bottom = -3.5;
       sc.right = sc.top = 3.5;
       sc.updateProjectionMatrix();
-      this.fill.color.set('#fde6cf');
-      this.fill.intensity = 0.65;
-      this.fill.position.set(4, 3, -3); // a warm rim from behind right
+      // Bible §21.2: key (front left, high, shadows) + fill (front right, low, soft, a touch cool) + rim (behind right)
+      this.fill.color.set('#eef0fb');
+      this.fill.intensity = 0.5;
+      this.fill.position.set(5, 2.2, 6);
+      this.fill.target.position.set(0, 0.9, 0);
+      this.rim.color.set('#fde6cf');
+      this.rim.intensity = 1.15;
+      this.rim.position.set(4, 3.2, -3.5);
+      this.rim.target.position.set(0, 0.9, 0);
       s.environment = this.env;
       s.environmentIntensity = 0.3;
     } else {
@@ -140,7 +156,10 @@ class Stage {
       bloom: studio ? 0.04 : look!.bloom,
       bloomThreshold: studio ? 1.6 : look!.bloomThreshold,
       focus: cam.pos.distanceTo(cam.tgt),
-      aperture: 0,
+      aperture: this.dof,
+      // Bible §21.2: ambient occlusion (GTAO) in the studio: arm creases, under hats, between the feet
+      ao: studio ? this.ao : 0,
+      aoRadius: 0.16,
     });
     const base = studio ? { exposure: 0.98, lift: 0.0, gain: 1.0, sat: 0.95, contrast: 1.02, warm: 0.0, gamma: 0.95 } : look!.grade;
     this.core.finish({ ...DEFAULT_GRADE, ...base, ...grade });
@@ -244,9 +263,10 @@ function mcu(st: Stage) {
 }
 
 // ---------------------------------------------------------------- the films
-function engine(mode: Mode, draw: (st: Stage, t: number, frame: number) => void) {
+function engine(mode: Mode, draw: (st: Stage, t: number, frame: number) => void, ss = 1) {
   return (canvas: HTMLCanvasElement, o: { width: number; height: number; scale: number }): FilmEngine => {
-    const st = new Stage(canvas, o, mode);
+    // ss: supersampling for the stills (render at ss x and the final pass box-filters down)
+    const st = new Stage(canvas, { ...o, scale: o.scale * ss }, mode);
     return {
       frame: (t, fps) => draw(st, t, Math.round(t * fps)),
       dispose: () => st.core.dispose(),
@@ -261,7 +281,7 @@ export const beanStills: FilmDef = {
   create: engine('studio', (st) => {
     lineup(st);
     st.shoot(LINE_CAM);
-  }),
+  }, 2),
 };
 export const beanScene: FilmDef = {
   id: 'BeanScene',
@@ -274,7 +294,7 @@ export const beanFaces: FilmDef = {
   duration: 12 / 30,
   words: [],
   size: [1080, 640],
-  create: engine('studio', (st, _t, f) => faces(st, f)),
+  create: engine('studio', (st, _t, f) => faces(st, f), 2),
 };
 export const beanTurntable: FilmDef = {
   id: 'BeanTurntable',
@@ -300,6 +320,33 @@ export const beanCastSheet: FilmDef = {
     st.put(r, V(0, 0, 0), 0.32, { expr: smug ? 'smug' : 'neutral', look: [0.15, 0.05], arms: smug ? 'hips' : 'down', blink: 0 });
     const k = BEAN_SPECS[r].scale ?? 1;
     st.shoot({ pos: V(0, 0.95 * k + 0.05, 6.2 * Math.max(k, 0.8)), tgt: V(0, 0.82 * k, 0), fov: 24 });
-  }),
+  }, 2),
 };
+// BeanHero 1080x1350, frames 0..5: close shots of the silence leads for render-quality review (Bible §21.2):
+//   0 salesman MCU, 1 baker MCU, 2 salesman ECU, 3 baker ECU (light depth of field), 4 salesman back 3/4, 5 baker back 3/4
+const HERO: { r: BeanRole; pose: BeanPose; yaw: number; ecu: boolean; back?: boolean }[] = [
+  { r: 'salesman', pose: { expr: 'smug', look: [0.15, 0.05], arms: 'hips' }, yaw: 0.3, ecu: false },
+  { r: 'baker', pose: { expr: 'happy', look: [0.1, 0.05], arms: 'down' }, yaw: -0.3, ecu: false },
+  { r: 'salesman', pose: { expr: 'smug', look: [0.15, 0.05], arms: 'hips' }, yaw: 0.3, ecu: true },
+  { r: 'baker', pose: { expr: 'happy', look: [0.1, 0.05], arms: 'down' }, yaw: -0.3, ecu: true },
+  { r: 'salesman', pose: { expr: 'neutral', arms: 'down' }, yaw: Math.PI + 0.45, ecu: false, back: true },
+  { r: 'baker', pose: { expr: 'neutral', arms: 'down' }, yaw: Math.PI - 0.45, ecu: false, back: true },
+];
+export const beanHero: FilmDef = {
+  id: 'BeanHero',
+  duration: HERO.length / 30,
+  words: [],
+  size: [1080, 1350],
+  create: engine('studio', (st, _t, f) => {
+    const h = HERO[Math.min(f, HERO.length - 1)];
+    st.hideAll();
+    st.put(h.r, V(0, 0, 0), h.yaw, { blink: 0, ...h.pose });
+    const k = BEAN_SPECS[h.r].scale ?? 1;
+    (st as unknown as { dof: number }).dof = h.ecu ? 0.45 : 0;
+    if (h.ecu) st.shoot({ pos: V(0, 1.22 * k, 1.95 * k), tgt: V(0, 1.17 * k, 0), fov: 20 });
+    else if (h.back) st.shoot({ pos: V(0, 1.0 * k, 5.6 * k), tgt: V(0, 0.95 * k, 0), fov: 24 });
+    else st.shoot({ pos: V(0, 1.38 * k, 3.5 * k), tgt: V(0, 1.3 * k, 0), fov: 24 });
+  }, 2),
+};
+
 void APRON;

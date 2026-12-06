@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 
 const quadVert = /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
@@ -32,6 +33,10 @@ export interface ViewOpts {
   bloomThreshold: number;
   focus?: number; // depth of field: focus distance, metres
   aperture?: number; // 0 = no depth of field; 1 = a 1/d difference of 1 gives the full blur radius
+  /** ground-truth ambient occlusion (GTAO) multiplied into the colour pass, 0..1 (0 / unset = off). Layer 0 only. */
+  ao?: number;
+  /** the AO's world radius, metres (default 0.25) */
+  aoRadius?: number;
 }
 
 export class Core {
@@ -58,6 +63,8 @@ export class Core {
   readonly finalMat: THREE.ShaderMaterial;
   private bloom: UnrealBloomPass;
   private normalMat = new THREE.MeshNormalMaterial();
+  private gtao: GTAOPass | null = null;
+  private aoTarget: THREE.WebGLRenderTarget | null = null;
   private swaps: { mesh: THREE.Mesh; normal: THREE.Material }[] = [];
 
   constructor(canvas: HTMLCanvasElement, o: { width: number; height: number; scale: number }) {
@@ -305,8 +312,34 @@ export class Core {
     r.setClearColor(o.clear, 1);
     r.clear();
     r.render(scene, cam);
-    // 3. ink
+    // 2b. ambient occlusion (opt-in): GTAO over layer 0, multiplied into a copy of the colour
     const u = this.inkMat.uniforms;
+    u.tColor.value = this.cTarget.texture;
+    if ((o.ao ?? 0) > 0) {
+      if (!this.gtao) {
+        this.gtao = new GTAOPass(scene, cam, this.W, this.H);
+        this.gtao.output = GTAOPass.OUTPUT.Default;
+        this.aoTarget = new THREE.WebGLRenderTarget(this.W, this.H, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
+      }
+      const g = this.gtao;
+      g.scene = scene;
+      g.camera = cam;
+      const rad = o.aoRadius ?? 0.25;
+      if ((g as unknown as { userData?: { rad: number } }).userData?.rad !== rad) {
+        g.updateGtaoMaterial({ radius: rad, distanceExponent: 1.5, thickness: 1, scale: 1, samples: 16, distanceFallOff: 1, screenSpaceRadius: false });
+        g.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+        (g as unknown as { userData: { rad: number } }).userData = { rad };
+      }
+      g.blendIntensity = o.ao!;
+      const fog = scene.fog;
+      scene.fog = null;
+      cam.layers.set(0);
+      g.render(r, this.aoTarget!, this.cTarget, 0, false);
+      cam.layers.enableAll();
+      scene.fog = fog;
+      u.tColor.value = this.aoTarget!.texture;
+    }
+    // 3. ink
     u.uStrength.value = o.ink;
     u.uInkFar.value = o.inkFar;
     u.uFocus.value = Math.max(0.2, o.focus ?? 3);

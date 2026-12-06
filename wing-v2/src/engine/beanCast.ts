@@ -162,15 +162,16 @@ let NOISE: THREE.Texture | null = null;
 /** a soft, fine grain for the clay (bump), deterministic */
 function noiseTex() {
   if (NOISE) return NOISE;
-  const S = 256;
+  // Bible §21.2: a finer, quieter grain (512 px, two octaves). It mips away in a wide, so it reads only in an MCU.
+  const S = 512;
   const cv = document.createElement('canvas');
   cv.width = cv.height = S;
   const c = cv.getContext('2d')!;
   const R = rng(77);
   const img = c.createImageData(S, S);
   // value noise at two scales
-  const g1 = Array.from({ length: 32 * 32 }, () => R());
-  const g2 = Array.from({ length: 128 * 128 }, () => R());
+  const g1 = Array.from({ length: 64 * 64 }, () => R());
+  const g2 = Array.from({ length: 256 * 256 }, () => R());
   const at = (g: number[], n: number, x: number, y: number) => {
     const fx = (x / S) * n;
     const fy = (y / S) * n;
@@ -185,7 +186,7 @@ function noiseTex() {
   };
   for (let y = 0; y < S; y++)
     for (let x = 0; x < S; x++) {
-      const v = 0.6 * at(g1, 32, x, y) + 0.4 * at(g2, 128, x, y);
+      const v = 0.55 * at(g1, 64, x, y) + 0.45 * at(g2, 256, x, y);
       const k = (y * S + x) * 4;
       img.data[k] = img.data[k + 1] = img.data[k + 2] = Math.round(v * 255);
       img.data[k + 3] = 255;
@@ -193,7 +194,8 @@ function noiseTex() {
   c.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(cv);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(3, 3);
+  t.repeat.set(4, 4);
+  t.anisotropy = 8;
   NOISE = t;
   return t;
 }
@@ -205,16 +207,17 @@ export function clay(color: string, o: { rough?: number; sheen?: number; bump?: 
   c.getHSL(hsl);
   const m = new THREE.MeshPhysicalMaterial({
     color: c,
-    roughness: o.rough ?? 0.62,
+    // Bible §21.2: clay roughness 0.6-0.7, sheen ~0.25 in a lighter tint of the body, clearcoat at most 0.05
+    roughness: o.rough ?? 0.65,
     metalness: 0,
-    sheen: o.sheen ?? 0.45,
+    sheen: Math.min(o.sheen ?? 0.25, 0.3),
     sheenRoughness: 0.55,
     sheenColor: new THREE.Color().setHSL(hsl.h, Math.min(1, hsl.s * 0.7), Math.min(0.92, hsl.l + 0.3)),
-    clearcoat: o.coat ?? 0.0,
+    clearcoat: Math.min(o.coat ?? 0.0, 0.05),
     clearcoatRoughness: 0.45,
     specularIntensity: 0.35,
     bumpMap: noiseTex(),
-    bumpScale: o.bump ?? 0.35,
+    bumpScale: (o.bump ?? 0.35) * 0.4,
     // fake subsurface: the body's own colour glows faintly, so the shadow side stays warm, never grey
     emissive: new THREE.Color().setHSL(hsl.h, Math.min(1, hsl.s * 1.1), hsl.l * 0.5),
     emissiveIntensity: o.warm ?? 0.08,
@@ -282,7 +285,8 @@ export class BeanActor {
   private hipL = new THREE.Group();
   private hipR = new THREE.Group();
   private arm: Record<'L' | 'R', { sh: THREE.Group; el: THREE.Group; mitt: THREE.Mesh }>;
-  private eyes: { pivot: THREE.Group; ball: THREE.Group; lid: THREE.Mesh; lidPivot: THREE.Group; pupil: THREE.Group; side: number }[] = [];
+  private eyes: { pivot: THREE.Group; ball: THREE.Group; lid: THREE.Mesh; lidPivot: THREE.Group; pupil: THREE.Group; shadePivot: THREE.Group; side: number }[] = [];
+  private contacts: THREE.Mesh[] = [];
   private brows: { g: THREE.Group; base: THREE.Vector3; side: number }[] = [];
   private mouths: Record<BeanMouth, THREE.Object3D>;
   private mouthAnchor: THREE.Object3D;
@@ -301,28 +305,31 @@ export class BeanActor {
 
     // the bean
     const prof: THREE.Vector2[] = [];
-    const N = 28;
+    const N = 48;
     for (let i = 0; i <= N; i++) {
       const a = -Math.PI / 2 + (i / N) * (Math.PI / 2);
       prof.push(new THREE.Vector2(Math.max(1e-4, RB * Math.cos(a)), YB + RBV * Math.sin(a)));
     }
-    for (let i = 1; i < 12; i++) {
-      const y = lerp(YB, YT, i / 12);
+    for (let i = 1; i < 24; i++) {
+      const y = lerp(YB, YT, i / 24);
       prof.push(new THREE.Vector2(bodyR(y), y));
     }
     for (let i = 0; i <= N; i++) {
       const a = (i / N) * (Math.PI / 2);
       prof.push(new THREE.Vector2(Math.max(1e-4, RT * Math.cos(a)), YT + RT * Math.sin(a)));
     }
-    const bodyGeo = new THREE.LatheGeometry(prof, 96);
+    const bodyGeo = new THREE.LatheGeometry(prof, 128);
     // lathe starts at +z going to +x? Lathe sweeps from +z? it puts phi=0 at (sin 0, ., cos 0) = +z. fine either way.
     this.add(bodyGeo, this.mat, inner);
 
     // ------------------------------------------------ face
     const browCol = spec.brow ?? BROW;
     const browMat = clay(browCol, { rough: 0.55, sheen: 0.25, bump: 0.1, warm: 0.02 });
-    const eyeMat = new THREE.MeshPhysicalMaterial({ color: '#fbfaf6', roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.2, sheen: 0 });
-    const pupilMat = new THREE.MeshPhysicalMaterial({ color: '#1c120e', roughness: 0.25, clearcoat: 0.8, clearcoatRoughness: 0.1 });
+    // Bible §21.2: the eye white and pupil are soft and matte; the gloss is a separate clear cornea shell over them
+    const eyeMat = new THREE.MeshPhysicalMaterial({ color: '#fbfaf6', roughness: 0.42, clearcoat: 0.1, clearcoatRoughness: 0.3, sheen: 0 });
+    const pupilMat = new THREE.MeshPhysicalMaterial({ color: '#1c120e', roughness: 0.3, clearcoat: 0.2, clearcoatRoughness: 0.2, vertexColors: true, transparent: true });
+    const corneaMat = corneaMaterial();
+    const lidShadeMat = new THREE.MeshBasicMaterial({ color: '#2a1410', vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     const lidMat = clay(spec.body, { bump: 0.15 });
     const EY = 1.165; // eye centre height
     const ER = 0.047; // eye radius
@@ -335,23 +342,80 @@ export class BeanActor {
       a.add(pivot);
       const ball = new THREE.Group();
       pivot.add(ball);
-      this.add(new THREE.SphereGeometry(ER, 32, 24), eyeMat, ball).receiveShadow = false;
+      this.add(new THREE.SphereGeometry(ER, 96, 64), eyeMat, ball).receiveShadow = false;
       const pupil = new THREE.Group();
       ball.add(pupil);
-      // the pupil: a cap of a slightly bigger sphere, around +z
-      const pg = new THREE.SphereGeometry(ER * 1.012, 32, 12, 0, Math.PI * 2, 0, 0.62);
+      // the pupil: a cap of a slightly bigger sphere, around +z. Its rim is feathered (alpha 1 inside 0.58 rad, 0 at
+      // 0.66) so the 50% edge stays where the old hard edge was (0.62): same size, soft edge.
+      const pg = new THREE.SphereGeometry(ER * 1.012, 96, 24, 0, Math.PI * 2, 0, PUPIL_TH);
+      featherCap(pg, 0.58, PUPIL_TH);
       pg.rotateX(Math.PI / 2);
-      this.add(pg, pupilMat, pupil).receiveShadow = false;
-      // the catchlight (moves with the pupil)
-      const cl = new THREE.Mesh(new THREE.SphereGeometry(ER * 0.12, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+      const pm = this.add(pg, pupilMat, pupil);
+      pm.receiveShadow = false;
+      pm.castShadow = false;
+      pm.renderOrder = 2;
+      // the soft upper-lid shadow on the eye white: a thin dark band just under the lid's edge, on a pivot that follows
+      // the lid down (and stays at the top of the eye when the lid is tucked away)
+      const shadePivot = new THREE.Group();
+      pivot.add(shadePivot);
+      const sg = new THREE.SphereGeometry(ER * 1.006, 96, 16, 0, Math.PI * 2, Math.PI / 2 - 0.02, 0.62);
+      fadeBand(sg, Math.PI / 2 - 0.02, 0.62, 0.42);
+      const shade = this.overlay(sg, lidShadeMat, shadePivot);
+      shade.renderOrder = 1;
+      // the cornea: a clear shell over the front of the eye that only adds the lights' and the room's highlights
+      const cg = new THREE.SphereGeometry(ER * 1.062, 96, 32, 0, Math.PI * 2, 0, 1.22);
+      featherCap(cg, 0.7, 1.22); // fades out before it meets the body: no bright fresnel ring round the eye
+      cg.rotateX(Math.PI / 2);
+      const cornea = this.overlay(cg, corneaMat, ball);
+      cornea.renderOrder = 3;
+      // the catchlight (moves with the pupil): unchanged, a round white dot
+      const cl = new THREE.Mesh(new THREE.SphereGeometry(ER * 0.12, 32, 24), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
       cl.position.set(-ER * 0.22, ER * 0.25, ER * 0.98);
       pupil.add(cl);
       // the upper lid: a hemisphere shell in body colour, swung down over the eye
       const lidPivot = new THREE.Group();
       pivot.add(lidPivot);
-      const lg = new THREE.SphereGeometry(ER * 1.07, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+      const lg = new THREE.SphereGeometry(ER * 1.07, 96, 48, 0, Math.PI * 2, 0, Math.PI / 2);
       const lid = this.add(lg, lidMat, lidPivot);
-      this.eyes.push({ pivot, ball, lid, lidPivot, pupil, side });
+      this.eyes.push({ pivot, ball, lid, lidPivot, pupil, shadePivot, side });
+    }
+    // blush: very soft round flushes under the eyes (Bible §21.2b c): body colour pushed to red, ~0.18 at the centre
+    const blushMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(spec.body).lerp(new THREE.Color('#ff3a4a'), 0.55),
+      roughness: 0.8,
+      map: blushTex(),
+      transparent: true,
+      opacity: 0.18 / 0.9,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    });
+    for (const side of [-1, 1]) {
+      const bg = new THREE.PlaneGeometry(0.06, 0.06, 16, 16);
+      bg.translate(0, 1.09, 0);
+      this.overlay(wrap(bg, side * 0.385, 0.0015), blushMat, inner);
+    }
+    // the bean-seed mark on the back (Bible §21.2b a): a small embossed kidney bean, 15% of the body's height below
+    // the shoulder line, 8% of the body's width across, in the body colour 12% darker
+    {
+      const W = 0.08 * 2 * RB; // 0.048 m
+      const sh = new THREE.Shape();
+      const n = 48;
+      for (let i = 0; i <= n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        // an ellipse with a soft notch at the top (the hilum): a bean seed
+        const notch = 1 - 0.28 * Math.exp(-Math.pow(a - Math.PI / 2, 2) / 0.18);
+        const x = (W / 2) * Math.cos(a);
+        const y = W * 0.34 * Math.sin(a) * (Math.sin(a) > 0 ? notch : 1);
+        if (i === 0) sh.moveTo(x, y);
+        else sh.lineTo(x, y);
+      }
+      const eg = new THREE.ExtrudeGeometry(sh, { depth: 0.0008, bevelEnabled: true, bevelThickness: 0.0022, bevelSize: 0.0035, bevelSegments: 6, curveSegments: 48 });
+      const SEED_Y = 0.85 - 0.15 * (Y1 - Y0);
+      eg.translate(0, SEED_Y, -0.0012);
+      const seedMat = clay(shade(spec.body, 0.88), { bump: 0.1 });
+      this.add(wrap(tess(eg, 0.006), Math.PI, 0), seedMat, inner);
     }
     // brows: thick rounded tubes hugging the head, each on its own anchor so it can lift and turn
     const BY = 1.255;
@@ -368,11 +432,11 @@ export class BeanActor {
         const x = u * L;
         pts.push(new THREE.Vector3(x, 0.014 * (1 - 4 * u * u), -(x * x) / (2 * rr) + 0.006));
       }
-      const tg = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.02, 12, false);
+      const tg = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 64, 0.02, 24, false);
       this.add(tg, browMat, g);
       // round end caps
       for (const p of [pts[0], pts[pts.length - 1]]) {
-        const cap = this.add(new THREE.SphereGeometry(0.02, 12, 10), browMat, g);
+        const cap = this.add(new THREE.SphereGeometry(0.02, 32, 24), browMat, g);
         cap.position.copy(p);
       }
       this.brows.push({ g, base: g.position.clone(), side });
@@ -390,14 +454,14 @@ export class BeanActor {
         pts.push(new THREE.Vector3(x, bend * 4 * u * u - bend + skew * u, -(x * x) / (2 * rM) + 0.003));
       }
       const g = new THREE.Group();
-      this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, thick, 10, false), mouthMat, g);
-      for (const p of [pts[0], pts[pts.length - 1]]) this.add(new THREE.SphereGeometry(thick, 10, 8), mouthMat, g).position.copy(p);
+      this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, thick, 16, false), mouthMat, g);
+      for (const p of [pts[0], pts[pts.length - 1]]) this.add(new THREE.SphereGeometry(thick, 24, 16), mouthMat, g).position.copy(p);
       this.mouthAnchor.add(g);
       return g;
     };
     const blobMouth = (sx: number, sy: number) => {
       const g = new THREE.Group();
-      const m = this.add(new THREE.SphereGeometry(1, 24, 16), mouthMat, g);
+      const m = this.add(new THREE.SphereGeometry(1, 64, 32), mouthMat, g);
       m.scale.set(sx, sy, 0.012);
       m.position.z = -0.004;
       this.mouthAnchor.add(g);
@@ -422,15 +486,15 @@ export class BeanActor {
       sh.position.copy(surf(s * Math.PI / 2, 0.85, -0.012));
       inner.add(sh);
       // the shoulder blend: a sphere half inside the body
-      this.add(new THREE.SphereGeometry(AR * 1.12, 20, 14), armMat, sh);
-      const up = this.add(new THREE.CapsuleGeometry(AR, 0.17, 8, 18), armMat, sh);
+      this.add(new THREE.SphereGeometry(AR * 1.12, 96, 48), armMat, sh);
+      const up = this.add(new THREE.CapsuleGeometry(AR, 0.17, 16, 96), armMat, sh);
       up.position.y = -0.085;
       const el = new THREE.Group();
       el.position.y = -0.17;
       sh.add(el);
-      const lo = this.add(new THREE.CapsuleGeometry(AR * 0.98, 0.15, 8, 18), armMat, el);
+      const lo = this.add(new THREE.CapsuleGeometry(AR * 0.98, 0.15, 16, 96), armMat, el);
       lo.position.y = -0.075;
-      const mitt = this.add(new THREE.SphereGeometry(AR * 1.18, 20, 14), armMat, el);
+      const mitt = this.add(new THREE.SphereGeometry(AR * 1.18, 96, 48), armMat, el);
       mitt.position.y = -0.17;
       mitt.scale.set(1, 1.15, 0.92);
       return { sh, el, mitt };
@@ -442,7 +506,7 @@ export class BeanActor {
     for (const [hip, s] of [[this.hipL, 1], [this.hipR, -1]] as [THREE.Group, number][]) {
       hip.position.set(s * 0.115, 0.36, 0);
       this.root.add(hip);
-      const leg = this.add(new THREE.CapsuleGeometry(0.062, 0.22, 8, 18), legMat, hip);
+      const leg = this.add(new THREE.CapsuleGeometry(0.062, 0.22, 16, 96), legMat, hip);
       leg.position.y = -0.17;
       const shoe = this.shoe(spec);
       shoe.position.set(s * 0.008, -0.36, 0.015);
@@ -468,7 +532,30 @@ export class BeanActor {
     this.blob.scale.set(0.95 * this.scale, 0.7 * this.scale, 1);
     this.blob.renderOrder = 1;
     this.blob.layers.set(1); // not in the ink pass
+    // Bible §21.2: a tight, darker contact shadow under each shoe (the blob above is the soft wide one)
+    const cMat = new THREE.MeshBasicMaterial({ map: bt, transparent: true, depthWrite: false, color: '#24140a', opacity: 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    for (const s of [1, -1]) {
+      const c = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), cMat.clone());
+      c.rotation.x = -Math.PI / 2;
+      c.position.set(s * 0.123, 0.006, 0.05);
+      c.scale.set(0.24, 0.36, 1);
+      c.renderOrder = 1;
+      c.layers.set(1);
+      this.root.add(c);
+      this.contacts.push(c);
+    }
     this.draw({});
+  }
+
+  /** a see-through overlay (cornea, lid shade, blush): no shadows, layer 2 only (kept out of the ink, normal and AO
+   *  passes, which see layer 0), drawn in the colour pass */
+  private overlay(g: THREE.BufferGeometry, m: THREE.Material, parent: THREE.Object3D) {
+    const mesh = new THREE.Mesh(g, m);
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
+    mesh.layers.set(2);
+    parent.add(mesh);
+    return mesh;
   }
 
   private add(g: THREE.BufferGeometry, m: THREE.Material, parent: THREE.Object3D) {
@@ -486,38 +573,38 @@ export class BeanActor {
     const g = new THREE.Group();
     if (spec.shoes === 'boots') {
       const m = clay(spec.shoeColor, { rough: 0.55, sheen: 0.3, bump: 0.5, coat: 0.15, warm: 0.04 });
-      const sole = clay(shade(spec.shoeColor, 0.55), { rough: 0.8, sheen: 0.1, bump: 0.2, warm: 0 });
-      const foot = this.add(new RoundedBoxGeometry(0.165, 0.095, 0.235, 5, 0.045), m, g);
+      const sole = soleMat();
+      const foot = this.add(new RoundedBoxGeometry(0.165, 0.095, 0.235, 8, 0.045), m, g);
       foot.position.set(0, 0.058, 0.03);
-      const toe = this.add(new THREE.SphereGeometry(0.083, 24, 16), m, g);
+      const toe = this.add(new THREE.SphereGeometry(0.083, 96, 48), m, g);
       toe.position.set(0, 0.062, 0.085);
       toe.scale.set(1, 0.68, 0.85);
-      const shaft = this.add(new THREE.CylinderGeometry(0.083, 0.088, 0.13, 28), m, g);
+      const shaft = this.add(new THREE.CylinderGeometry(0.083, 0.088, 0.13, 96), m, g);
       shaft.position.set(0, 0.135, -0.005);
-      const cuff = this.add(new THREE.TorusGeometry(0.083, 0.014, 10, 28), m, g);
+      const cuff = this.add(new THREE.TorusGeometry(0.083, 0.014, 16, 96), m, g);
       cuff.rotation.x = Math.PI / 2;
       cuff.position.set(0, 0.2, -0.005);
-      const s = this.add(new RoundedBoxGeometry(0.172, 0.025, 0.25, 3, 0.011), sole, g);
+      const s = this.add(new RoundedBoxGeometry(0.172, 0.025, 0.25, 6, 0.011), sole, g);
       s.position.set(0, 0.0125, 0.032);
     } else {
       const m = new THREE.MeshPhysicalMaterial({ color: spec.shoeColor, roughness: 0.28, clearcoat: 0.9, clearcoatRoughness: 0.12, sheen: 0 });
-      const sole = clay('#2a2420', { rough: 0.8, sheen: 0.05, bump: 0.1, warm: 0 });
-      const foot = this.add(new RoundedBoxGeometry(0.155, 0.085, 0.255, 5, 0.04), m, g);
+      const sole = soleMat();
+      const foot = this.add(new RoundedBoxGeometry(0.155, 0.085, 0.255, 8, 0.04), m, g);
       foot.position.set(0, 0.05, 0.045);
-      const toe = this.add(new THREE.SphereGeometry(0.078, 24, 16), m, g);
+      const toe = this.add(new THREE.SphereGeometry(0.078, 96, 48), m, g);
       toe.position.set(0, 0.05, 0.11);
       toe.scale.set(1, 0.6, 0.9);
-      const heel = this.add(new THREE.CylinderGeometry(0.07, 0.074, 0.07, 24), m, g);
+      const heel = this.add(new THREE.CylinderGeometry(0.07, 0.074, 0.07, 96), m, g);
       heel.position.set(0, 0.075, -0.035);
       // laces: three short bars across the instep
       const lace = clay('#3a3634', { rough: 0.6, warm: 0 });
       for (let i = 0; i < 3; i++) {
-        const b = this.add(new THREE.CapsuleGeometry(0.0045, 0.045, 4, 8), lace, g);
+        const b = this.add(new THREE.CapsuleGeometry(0.0045, 0.045, 8, 24), lace, g);
         b.rotation.z = Math.PI / 2;
         b.position.set(0, 0.096 - i * 0.007, 0.03 + i * 0.022);
         b.rotation.x = -0.35;
       }
-      const s = this.add(new RoundedBoxGeometry(0.162, 0.022, 0.272, 3, 0.01), sole, g);
+      const s = this.add(new RoundedBoxGeometry(0.162, 0.022, 0.272, 6, 0.01), sole, g);
       s.position.set(0, 0.011, 0.047);
     }
     return g;
@@ -535,8 +622,8 @@ export class BeanActor {
       return THREE.MathUtils.degToRad(lerp(98, 64, (c + 1) / 2) - 6 * Math.max(0, Math.sin(phi) ** 2 - 0.5));
     };
     const shell = (rad: number) => {
-      const segU = 80;
-      const segV = 28;
+      const segU = 128;
+      const segV = 40;
       const pos: number[] = [];
       const idx: number[] = [];
       for (let j = 0; j <= segV; j++)
@@ -573,14 +660,14 @@ export class BeanActor {
       const y = th > Math.PI / 2 ? YT - (th - Math.PI / 2) * R : YT + (RT + T * 0.6) * Math.cos(th);
       rim.push(new THREE.Vector3(Math.sin(phi) * rr, y, Math.cos(phi) * rr));
     }
-    this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rim, true), 160, 0.024, 12, true), dark, inner);
+    this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rim, true), 256, 0.024, 24, true), dark, inner);
     // a seam over the crown, front to back
     const seam: THREE.Vector3[] = [];
     for (let i = 0; i <= 30; i++) {
       const th = lerp(-edge(Math.PI) * 0.97, edge(0) * 0.97, i / 30);
       seam.push(new THREE.Vector3(0, YT + (R + 0.002) * Math.cos(th), (R + 0.002) * Math.sin(th)));
     }
-    this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(seam), 60, 0.007, 8, false), dark, inner);
+    this.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(seam), 96, 0.007, 16, false), dark, inner);
     // ear flaps: rounded pads hanging over the sides, bent onto the head
     for (const s of [-1, 1]) {
       const sh = new THREE.Shape();
@@ -612,11 +699,11 @@ export class BeanActor {
       o.position.copy(p);
       o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
       inner.add(o);
-      const cup = this.add(new THREE.CylinderGeometry(0.068, 0.074, 0.05, 32), pad, o);
+      const cup = this.add(new THREE.CylinderGeometry(0.068, 0.074, 0.05, 96), pad, o);
       cup.rotation.x = Math.PI / 2;
-      const ring = this.add(new THREE.TorusGeometry(0.064, 0.014, 12, 32), metal, o);
+      const ring = this.add(new THREE.TorusGeometry(0.064, 0.014, 24, 96), metal, o);
       ring.position.z = 0.027;
-      const lens = this.add(new THREE.SphereGeometry(0.066, 32, 12, 0, Math.PI * 2, 0, 0.5), glass, o);
+      const lens = this.add(new THREE.SphereGeometry(0.066, 96, 24, 0, Math.PI * 2, 0, 0.5), glass, o);
       lens.rotation.x = Math.PI / 2;
       lens.position.z = -0.032;
       lens.scale.set(1, 1, 1);
@@ -651,11 +738,11 @@ export class BeanActor {
       new THREE.Vector2(bodyR(BY + 0.035) + 0.02, BY + 0.035),
       new THREE.Vector2(bodyR(BY + 0.035) + 0.002, BY + 0.035),
     ];
-    const ring = new THREE.LatheGeometry(prof, 96);
+    const ring = new THREE.LatheGeometry(prof, 128);
     this.add(ring, leather, inner);
     // stitch lines
     for (const dy of [-0.026, 0.026]) {
-      const t = this.add(new THREE.TorusGeometry(bodyR(BY + dy) + 0.021, 0.0025, 6, 96), clay('#a8784e', { warm: 0 }), inner);
+      const t = this.add(new THREE.TorusGeometry(bodyR(BY + dy) + 0.021, 0.0025, 8, 128), clay('#a8784e', { warm: 0 }), inner);
       t.rotation.x = Math.PI / 2;
       t.position.y = BY + dy;
     }
@@ -684,13 +771,13 @@ export class BeanActor {
       const th = s * 0.78;
       const a = anchor(th, 0.47, 0.05);
       inner.add(a);
-      const p = this.add(new RoundedBoxGeometry(0.17, 0.16, 0.07, 4, 0.025), leather2, a);
+      const p = this.add(new RoundedBoxGeometry(0.17, 0.16, 0.07, 8, 0.025), leather2, a);
       p.rotation.x = -0.06;
-      const flap = this.add(new RoundedBoxGeometry(0.175, 0.03, 0.078, 3, 0.012), leather, a);
+      const flap = this.add(new RoundedBoxGeometry(0.175, 0.03, 0.078, 6, 0.012), leather, a);
       flap.position.y = 0.07;
       const st = this.add(new RoundedBoxGeometry(0.15, 0.003, 0.004, 1, 0.001), clay('#a8784e', { warm: 0 }), a);
       st.position.set(0, -0.055, 0.037);
-      const rivet = new THREE.SphereGeometry(0.008, 10, 8);
+      const rivet = new THREE.SphereGeometry(0.008, 24, 16);
       for (const x of [-0.07, 0.07]) this.add(rivet, steel, a).position.set(x, 0.06, 0.04);
       // tools standing out of the pouch
       if (s < 0) {
@@ -700,9 +787,9 @@ export class BeanActor {
           w.position.set(x, 0.07, 0.0);
           w.rotation.z = rz;
           a.add(w);
-          const hd = this.add(new RoundedBoxGeometry(0.022, h, 0.01, 2, 0.004), steel, w);
+          const hd = this.add(new RoundedBoxGeometry(0.022, h, 0.01, 4, 0.004), steel, w);
           hd.position.y = h / 2 - 0.04;
-          const head = this.add(new THREE.TorusGeometry(0.026, 0.011, 10, 24, Math.PI * 1.5), steel, w);
+          const head = this.add(new THREE.TorusGeometry(0.026, 0.011, 16, 64, Math.PI * 1.5), steel, w);
           head.position.y = h - 0.03;
           head.rotation.z = -Math.PI * 0.5 + Math.PI * 0.225 + Math.PI;
           head.rotation.z = Math.PI * 1.725;
@@ -714,9 +801,9 @@ export class BeanActor {
           g.position.set(x, 0.05, 0.005);
           g.rotation.z = rz;
           a.add(g);
-          const shaft = this.add(new THREE.CylinderGeometry(0.0045, 0.0045, len, 10), steel, g);
+          const shaft = this.add(new THREE.CylinderGeometry(0.0045, 0.0045, len, 24), steel, g);
           shaft.position.y = len / 2;
-          const hnd = this.add(new THREE.CapsuleGeometry(0.0145, 0.06, 6, 14), clay(col, { rough: 0.35, sheen: 0.1, coat: 0.6, bump: 0.05, warm: 0.05 }), g);
+          const hnd = this.add(new THREE.CapsuleGeometry(0.0145, 0.06, 12, 48), clay(col, { rough: 0.35, sheen: 0.1, coat: 0.6, bump: 0.05, warm: 0.05 }), g);
           hnd.position.y = len + 0.035;
         };
         sd(0.03, -0.12, '#d6322a', 0.07);
@@ -763,13 +850,14 @@ export class BeanActor {
     g.rotation.z = -0.09;
     g.rotation.x = -0.04;
     inner.add(g);
-    const brim = this.add(new THREE.CylinderGeometry(0.345, 0.345, 0.028, 48), felt, g);
+    const brim = this.add(new THREE.CylinderGeometry(0.345, 0.345, 0.028, 128), felt, g);
     brim.position.y = 0.0;
-    const rimT = this.add(new THREE.TorusGeometry(0.345, 0.016, 10, 48), felt, g);
+    const rimT = this.add(new THREE.TorusGeometry(0.345, 0.016, 24, 128), felt, g);
     rimT.rotation.x = Math.PI / 2;
-    const crown = this.add(new THREE.CylinderGeometry(0.212, 0.2, 0.4, 48), felt, g);
+    // the crown and the band as lathes with soft rounded edges (same radii and heights as the old cylinders)
+    const crown = this.add(softCylinder(0.212, 0.2, 0.4, 0.012, true, true), felt, g);
     crown.position.y = 0.214;
-    const band2 = this.add(new THREE.CylinderGeometry(0.205, 0.203, 0.075, 48), gold, g);
+    const band2 = this.add(softCylinder(0.205, 0.203, 0.075, 0.004, true, true), gold, g);
     band2.position.y = 0.06;
   }
   /** the baker's tall white chef's hat */
@@ -778,14 +866,14 @@ export class BeanActor {
     const g = new THREE.Group();
     g.position.set(0, 1.39, 0);
     inner.add(g);
-    const band = this.add(new THREE.CylinderGeometry(0.228, 0.212, 0.15, 40), cloth, g);
+    const band = this.add(softCylinder(0.228, 0.212, 0.15, 0.01, true, true), cloth, g);
     band.position.y = 0.075;
-    const puff = this.add(new THREE.SphereGeometry(0.26, 32, 20), cloth, g);
+    const puff = this.add(new THREE.SphereGeometry(0.26, 128, 64), cloth, g);
     puff.position.y = 0.27;
     puff.scale.set(1, 0.72, 1);
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * Math.PI * 2 + 0.3;
-      const p = this.add(new THREE.SphereGeometry(0.13, 20, 14), cloth, g);
+      const p = this.add(new THREE.SphereGeometry(0.13, 96, 48), cloth, g);
       p.position.set(Math.sin(a) * 0.15, 0.36, Math.cos(a) * 0.15);
     }
   }
@@ -812,11 +900,11 @@ export class BeanActor {
       }
       void pts;
     }
-    const tie = new THREE.LatheGeometry([new THREE.Vector2(bodyR(0.69) + 0.004, 0.69), new THREE.Vector2(bodyR(0.69) + 0.018, 0.69), new THREE.Vector2(bodyR(0.73) + 0.018, 0.73), new THREE.Vector2(bodyR(0.73) + 0.004, 0.73)], 72);
+    const tie = new THREE.LatheGeometry([new THREE.Vector2(bodyR(0.69) + 0.004, 0.69), new THREE.Vector2(bodyR(0.69) + 0.018, 0.69), new THREE.Vector2(bodyR(0.73) + 0.018, 0.73), new THREE.Vector2(bodyR(0.73) + 0.004, 0.73)], 128);
     this.add(tie, strapM, inner);
     const pocket = anchor(0, 0.6, 0.02);
     inner.add(pocket);
-    const pk = this.add(new RoundedBoxGeometry(0.16, 0.1, 0.02, 2, 0.008), clay(stripe, { rough: 0.6, warm: 0.04 }), pocket);
+    const pk = this.add(new RoundedBoxGeometry(0.16, 0.1, 0.02, 6, 0.008), clay(stripe, { rough: 0.6, warm: 0.04 }), pocket);
     void pk;
   }
   /** the little girl's hair bow, on top of the head to one side */
@@ -828,20 +916,20 @@ export class BeanActor {
     g.rotation.z = 0.35;
     a.add(g);
     for (const s of [-1, 1]) {
-      const loop = this.add(new THREE.SphereGeometry(1, 24, 16), m, g);
+      const loop = this.add(new THREE.SphereGeometry(1, 96, 48), m, g);
       loop.scale.set(0.085, 0.06, 0.035);
       loop.position.set(s * 0.075, 0, 0.02);
       loop.rotation.z = s * 0.35;
     }
-    const knot = this.add(new THREE.SphereGeometry(0.035, 16, 12), m, g);
+    const knot = this.add(new THREE.SphereGeometry(0.035, 96, 48), m, g);
     knot.position.z = 0.035;
   }
   /** a kid's cap: a dome over the crown and a short visor at the front */
   private cap(inner: THREE.Object3D, col: string) {
     const m = clay(col, { rough: 0.55, sheen: 0.4, bump: 0.3, warm: 0.05 });
-    const dome = this.add(new THREE.SphereGeometry(RT + 0.022, 40, 16, 0, Math.PI * 2, 0, 0.95), m, inner);
+    const dome = this.add(new THREE.SphereGeometry(RT + 0.022, 128, 48, 0, Math.PI * 2, 0, 0.95), m, inner);
     dome.position.y = YT;
-    const visor = this.add(new RoundedBoxGeometry(0.3, 0.022, 0.2, 2, 0.01), m, inner);
+    const visor = this.add(new RoundedBoxGeometry(0.3, 0.022, 0.2, 6, 0.01), m, inner);
     visor.position.set(0, YT + (RT + 0.02) * Math.cos(0.95) - 0.005, 0.27);
     visor.rotation.x = 0.12;
   }
@@ -899,8 +987,8 @@ export class BeanActor {
       // pupils: yaw/pitch of the ball (the lid stays)
       e.ball.rotation.set(-look[1] * 0.42, look[0] * 0.5, 0);
       // the pupil cap shrinks in x/y; push it out in z so its rim never sinks into the eyeball (z-fighting)
-      const sn = Math.sin(0.62) * 1.012;
-      const cs = Math.cos(0.62) * 1.012;
+      const sn = Math.sin(PUPIL_TH) * 1.012;
+      const cs = Math.cos(PUPIL_TH) * 1.012;
       e.pupil.scale.set(ps, ps, ps < 1 ? Math.max(1, Math.sqrt(1.0006 - ps * ps * sn * sn) / cs) : 1);
       // the lid: -pi/2 tucked behind (open), 0 half over, pi/2 shut; slanted about the view axis
       const ang = lerp(-Math.PI / 2 - 0.05, Math.PI / 2 + 0.02, lid * 0.92 + (lid >= 0.999 ? 0.08 : 0));
@@ -908,6 +996,11 @@ export class BeanActor {
       e.lidPivot.rotation.set(0, 0, 0);
       e.lidPivot.rotateZ(e.side * slant);
       e.lidPivot.rotateX(ang);
+      // the lid's soft shadow follows the lid's edge, and rests at the top of the eye while the lid is tucked away
+      e.shadePivot.scale.setScalar(es);
+      e.shadePivot.rotation.set(0, 0, 0);
+      e.shadePivot.rotateZ(e.side * slant);
+      e.shadePivot.rotateX(Math.max(ang, -1.12));
       void e.lid;
     }
     for (let i = 0; i < 2; i++) {
@@ -957,11 +1050,123 @@ export class BeanActor {
       hip.rotation.set(walk !== undefined ? 0.5 * swing * s : hop > 0.01 ? 0.25 * s : 0, 0, 0);
     }
     this.blob.scale.set(0.95 * this.scale * (1 - hop * 0.8), 0.7 * this.scale * (1 - hop * 0.8), 1);
+    // the feet's contact shadows fade as a foot leaves the ground (hop, or the swing of a walk) and slide with the foot
+    this.contacts.forEach((c, i) => {
+      const hip = i === 0 ? this.hipL : this.hipR;
+      const lift = hop + 0.36 * (1 - Math.cos(hip.rotation.x));
+      c.position.z = 0.05 + 0.36 * Math.sin(hip.rotation.x);
+      c.scale.set(0.24 * (1 + lift * 3), 0.36 * (1 + lift * 3), 1);
+      (c.material as THREE.MeshBasicMaterial).opacity = 0.55 * Math.max(0, 1 - lift / 0.08);
+    });
     (this.blob.material as THREE.MeshBasicMaterial).opacity = 0.6 * (1 - Math.min(0.7, hop * 1.5));
   }
 }
 
 // ---------------------------------------------------------------- helpers
+/** a cylinder (radiusTop, radiusBottom, height, centred like THREE.CylinderGeometry) as a lathe whose top and/or
+ *  bottom edge is rounded with radius e: the same silhouette, a soft bevel instead of a knife edge */
+function softCylinder(rt: number, rb: number, h: number, e: number, top: boolean, bottom: boolean, seg = 128) {
+  const pts: THREE.Vector2[] = [];
+  const y0 = -h / 2;
+  const y1 = h / 2;
+  const n = 10;
+  pts.push(new THREE.Vector2(1e-4, y0));
+  if (bottom) {
+    for (let i = 0; i <= n; i++) {
+      const a = -Math.PI / 2 + (i / n) * (Math.PI / 2);
+      pts.push(new THREE.Vector2(rb - e + e * Math.cos(a), y0 + e + e * Math.sin(a)));
+    }
+  } else pts.push(new THREE.Vector2(rb, y0));
+  if (top) {
+    for (let i = 0; i <= n; i++) {
+      const a = (i / n) * (Math.PI / 2);
+      pts.push(new THREE.Vector2(rt - e + e * Math.cos(a), y1 - e + e * Math.sin(a)));
+    }
+  } else pts.push(new THREE.Vector2(rt, y1));
+  pts.push(new THREE.Vector2(1e-4, y1));
+  return new THREE.LatheGeometry(pts, seg);
+}
+
+let SOLE: THREE.MeshPhysicalMaterial | null = null;
+/** Bible §21.2b b: every bean's shoes stand on gold soles, #e2b23a */
+function soleMat() {
+  if (SOLE) return SOLE;
+  SOLE = clay('#e2b23a', { rough: 0.5, sheen: 0.25, bump: 0.15, coat: 0.05, warm: 0.04 });
+  return SOLE;
+}
+
+/** the pupil cap's polar extent (its feathered rim's 50% point is at the old hard edge, 0.62) */
+const PUPIL_TH = 0.66;
+
+/** vertex alpha on a sphere cap (thetaStart 0): 1 inside th0, 0 at th1, smooth between */
+function featherCap(g: THREE.BufferGeometry, th0: number, th1: number) {
+  const p = g.attributes.position as THREE.BufferAttribute;
+  const col = new Float32Array(p.count * 4);
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).normalize();
+    const th = Math.acos(THREE.MathUtils.clamp(v.y, -1, 1));
+    const k = THREE.MathUtils.clamp((th1 - th) / (th1 - th0), 0, 1);
+    col.set([1, 1, 1, k * k * (3 - 2 * k)], i * 4);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 4));
+}
+
+/** vertex alpha on a sphere band from thetaStart t0 over len: a at the top edge, falling smoothly to 0 */
+function fadeBand(g: THREE.BufferGeometry, t0: number, len: number, a: number) {
+  const p = g.attributes.position as THREE.BufferAttribute;
+  const col = new Float32Array(p.count * 4);
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).normalize();
+    const th = Math.acos(THREE.MathUtils.clamp(v.y, -1, 1));
+    const k = THREE.MathUtils.clamp(1 - (th - t0) / len, 0, 1);
+    // a short rise at the very edge (no hard line where the lid meets the white), then a long soft fall
+    const rise = THREE.MathUtils.clamp((th - t0) / 0.06, 0, 1);
+    col.set([1, 1, 1, a * Math.pow(k, 1.6) * rise], i * 4);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 4));
+}
+
+let CORNEA: THREE.MeshPhysicalMaterial | null = null;
+/** the cornea: black and additive, so it contributes nothing but the specular of the lights and the environment */
+function corneaMaterial() {
+  if (CORNEA) return CORNEA;
+  CORNEA = new THREE.MeshPhysicalMaterial({
+    color: '#000000',
+    vertexColors: true,
+    roughness: 0.08,
+    metalness: 0,
+    ior: 1.376,
+    specularIntensity: 1,
+    clearcoat: 1,
+    clearcoatRoughness: 0.04,
+    envMapIntensity: 0.7,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  return CORNEA;
+}
+
+let BLUSH: THREE.Texture | null = null;
+/** a soft round flush: alpha 0.9 at the centre, gone at the rim */
+function blushTex() {
+  if (BLUSH) return BLUSH;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 128;
+  const c = cv.getContext('2d')!;
+  const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, 'rgba(255,255,255,0.9)');
+  g.addColorStop(0.45, 'rgba(255,255,255,0.6)');
+  g.addColorStop(0.8, 'rgba(255,255,255,0.12)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g;
+  c.fillRect(0, 0, 128, 128);
+  BLUSH = new THREE.CanvasTexture(cv);
+  BLUSH.colorSpace = THREE.NoColorSpace;
+  return BLUSH;
+}
 function canvasTex(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) {
   const cv = document.createElement('canvas');
   cv.width = w;
